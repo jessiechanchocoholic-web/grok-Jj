@@ -1,11 +1,12 @@
 # MGRPG-M2 安全審查：私人 repo `mark-gospel-rpg` PR #1（Godot 原型）
 
 - **任務 ID**：MGRPG-M2（專案 09 馬爾谷福音 RPG）｜ 接續 MGRPG-08
-- **審查者**：安全 Bot ｜ **日期**：2026-12-02（HKT）｜ **狀態**：第三次覆審完成（只讀審查，冇改任何 repo／帳戶設定，冇 merge，冇 push 去遊戲 repo）
+- **審查者**：安全 Bot ｜ **日期**：2026-12-02（HKT）｜ **狀態**：第四次覆審完成（只讀審查，冇改任何 repo／帳戶設定，冇 merge，冇 push 去遊戲 repo）
 - **對象**：https://github.com/jessiechanchocoholic-web/mark-gospel-rpg/pull/1（分支 `feat/mgrpg-m2-prototype`，狀態 OPEN，未 merge）
 - **首次審查 head SHA**：`fd57314ee1fe4c652daf6b0bcb9dc99a47c02ede`（commit `3ac1e50`、`fd57314`）
 - **第二次覆審 head SHA**：`edccf48d9193cc149ead100de639c135e0201a4e`（`edccf48`：補字型署名、收緊 gitleaks 同 CI 草稿）
-- **第三次覆審 head SHA**：`8253684d604d3a08dbaf2d16199a6dc5566ddb31`（新增 `8253684`：`fix(MGRPG-M2): 按安全覆審同 QA 條件補 OFL 連結、.gdc 掃描同思高原文`；作者 開發 Bot；時間 2026-12-02 19:45 HKT）。**已用 `gh pr view` 確認 PR #1 head 正係呢個 SHA。** 之後如有新 commit，本審查失效，要重審。
+- **第三次覆審 head SHA**：`8253684d604d3a08dbaf2d16199a6dc5566ddb31`（`8253684`：補 OFL 連結、.gdc 掃描同思高原文）
+- **第四次覆審 head SHA**：`8817386f95e8da4263793605be4b12e70ae81559`（新增 `8817386`：`fix(MGRPG-M2): 關於畫面改為顯示 OFL 全文，移除對外連結`；作者 開發 Bot；時間 2026-12-02 19:54 HKT）。**已用 `gh pr view` 確認 PR #1 head 正係呢個 SHA。** 之後如有新 commit，本審查失效，要重審。
 - **base**：`main` = `cf5011d`
 - **對象受眾**：兒童／主日學（私隱同追蹤要特別嚴）；天主教（思高）內容。
 - **提問渠道**：下面「必改項」同決定只經專案經理 Bot 向 Jessie 提出。**唔係法律意見**。
@@ -14,14 +15,14 @@
 
 ## 0. 總結論：**有條件通過（維持）**
 
-三次審查（`fd57314`、`edccf48`、`8253684`；最近一次 2026-12-02 19:49 HKT）都係**有條件通過**。合併私人原型**已無必改項**。公開發佈前剩低風險建議（見 §7、§8），其中兒童受眾開外部 OFL 網站建議加確認或改為內嵌全文。無新高／中風險。
+四次審查（`fd57314`、`edccf48`、`8253684`、`8817386`；最近一次 2026-12-02 19:56 HKT）都係**有條件通過**。合併私人原型**已無必改項**。第三次覆審嘅公開前建議（X4／X5：唔好用 `OS.shell_open` 開 OFL 網站）已改為遊戲內純文字顯示 OFL 1.1 全文，**已關閉**。公開發佈前只剩既有建議（出貨掃描、唔單獨放字型、CI 搬檔後再覆審）。無新高／中風險。
 
 | 等級（覆審後未關閉） | 數量 |
 |---|---|
 | 高 | 0 |
 | 中 | 0 |
-| 低 | 2（X4：關於頁用 `OS.shell_open` 開 OFL 網站，無確認／家長閘，Web 端 `window.open` 無 noopener；X5：`_on_credit_link` 未核對 meta 是否等於寫死嘅 `OFL_URL`） |
-| 資訊 | 其餘（F3 連結、G2 記錄、X1 掃描限制已修；舊低風險項 S2、S3、F4、F5、C3、C4 已修） |
+| 低 | 0（X4、X5 已修） |
+| 資訊 | 其餘（F3、G2、X1、S2、S3、F4、F5、C3、C4 已修） |
 
 開發 Bot 聲稱已修嘅項目，全部經獨立驗證，唔係照信：gitleaks allowlist 已刪並用假密鑰實測 `export/` 唔再漏；遊戲「關於本遊戲」署名已入匯出包；`tools/scan_export.sh` 已審並實跑（通過，失敗個案會非 0 退出）；再匯出確認冇單獨字型檔、冇 addons／tests；CI 草稿 SHA／hash／timeout／權限均已核對。詳見 §7。
 
@@ -124,8 +125,8 @@
 1. 無。上次公開前／啟用 CI 前嘅必改項，喺 `edccf48` 已喺源碼同 CI **草稿**做完（見 §7）。**合併仍然只可由 Jessie 親口批**（見 §5）。
 
 **公開發佈前（`mark-gospel-rpg-web`／開 Pages 之前）：**
-1. **建議（低，兒童受眾）**：關於頁而家有寫死嘅 OFL 連結，並用 `OS.shell_open` 開新分頁，但**冇確認提示／家長閘**；Godot 4.7.2 Web 實作為 `window.open(uri, '_blank')`，**冇 `noopener`／`noreferrer`**。公開前建議：改為遊戲內顯示 OFL 全文（最穩），或先彈確認（寫明將會離開遊戲、去 `scripts.sil.org`）再開啟；處理函式應只接受 `OFL_URL` 常數，唔好直接 `shell_open(str(meta))`。詳見 §8。
-2. 公開 repo 只放已批 export；**唔好**單獨放字型檔；出貨前跑 `bash tools/scan_export.sh`（已有，而家會解壓 .gdc）。
+1. ~~用 `OS.shell_open` 開 OFL 網站／加確認~~：**已改為遊戲內純文字顯示 OFL 1.1 全文**（見 §9）。X4／X5 已關閉。
+2. 公開 repo 只放已批 export；**唔好**單獨放字型檔；出貨前跑 `bash tools/scan_export.sh`（已有，會解壓 .gdc）。
 3. 出貨前仍應對實際 `index.html`／`.js` grep 一次。
 
 **啟用 CI 前（搬去 `.github/workflows/`）：**
@@ -328,3 +329,67 @@ X1（壓縮 .gdc 掃唔到字串）**已修**。CI 草稿加咗 `apt-get install
 - 未喺瀏覽器實機撳連結，核對新分頁同 `window.opener`（改以 4.7.2-stable 源碼為準）。
 - 未做家長閘／確認對話嘅介面截圖（碼裡面冇呢個對話）。
 - 未再跑 GUT；未啟用 CI，冇 Actions 日誌。
+
+---
+
+## 9. 第四次覆審（2026-12-02 19:56 HKT）
+
+- **確認 head**：`gh pr view 1` 回 `headRefOid`＝`8817386f95e8da4263793605be4b12e70ae81559`，同 `git rev-parse` 一致。範圍只審 `8253684d..8817386f`（1 個 commit，7 個檔，+70／-54）。
+- **方法**：獨立讀完整 diff、對**整個 repo 遊戲碼**（唔只 diff）做 grep、將 `assets/fonts/OFL.txt` 同上游 Google Fonts `ofl/notosanstc/OFL.txt` 逐字比對、再用官方 Godot 4.7.2 做 Web release 匯出、跑 `scan_export.sh`、解壓成品 `about.gdc` 同核對入包嘅 `OFL.txt`。冇照信開發 Bot 或 `EXPORT-SCAN.md`。
+
+### 9.1 遊戲碼已冇出站開啟（整個 repo，唔只 diff）
+
+喺 `scripts/`、`scenes/`、`data/`、`project.godot` 搜 `OS.shell_open`、`OS.execute`、`_on_credit_link`、`meta_clicked`、`[url`、`bbcode_enabled`、`RichTextLabel`、`HTTPRequest`、`JavaScriptBridge`：**全部 0 命中**。
+
+`tests/content/test_ui_qa.gd` 只係用以上字串做**否定斷言**（斷定唔應該出現），唔係功能碼。`addons/gut/` 仍然有編輯器用嘅 `OS.shell_open`（GUT about／update GUI），**匯出已排除**，成品 `.pck` 冇 `addons/`。
+
+`about.gd` 已刪 `OFL_URL`、`_credit_bbcode`、`_on_credit_link`、`RichTextLabel`、`meta_clicked`、`OS.shell_open`。署名同 OFL 全文都用 `UiKit.label`（普通 `Label`），唔會將網址變成可點連結。
+
+因而：**先前「遊戲有 1 處 `OS.shell_open`」嘅結論已改返為 0。**
+
+### 9.2 關於頁顯示 OFL 1.1 全文
+
+- `FONT_CREDIT` 仍保留 Adobe 2014-2021 版權、Google 發行、RFN「Source」、已裁剪、改名「MGRPG UI TC Subset」。已唔再寫「可點開授權全文連結」。
+- `_ofl_text()` 用 `FileAccess` 讀寫死路徑 `res://assets/fonts/OFL.txt`（冇用戶輸入、冇存檔拼接）。若檔案唔存在會回空字串；為此 `export_presets.cfg` 嘅 `include_filter` 加咗 `assets/fonts/OFL.txt`。
+- 文案放喺可捲動 `ScrollContainer`（`AboutScroll`），字級 18。
+- **同官方文本比對（2026-12-02 再取）**：repo 內 `OFL.txt`（SHA-256 `1c05c68c…d7d9`，4388 bytes）同 Google Fonts `ofl/notosanstc/OFL.txt` **逐字相同**（含 `Copyright 2014-2021 Adobe … Reserved Font Name 'Source'`，同完整 SIL OFL 1.1 本文：PREAMBLE、DEFINITIONS、PERMISSION & CONDITIONS、TERMINATION、DISCLAIMER，以及 FAQ 連結 `https://scripts.sil.org/OFL`）。授權本文亦同通用 OFL 1.1 本文一致；`openfontlicense.org/documents/OFL.txt` 係佔位版權範本，所以檔頭唔會同 Noto 呢份逐字相同，屬預期。
+- 實測匯出：`.pck` 含 `assets/fonts/OFL.txt`，**4388 bytes，同 repo 檔案完全相同**。解壓 `about.gdc` 有版權、已裁剪、MGRPG UI TC、OFL.txt 路徑；**冇** `shell_open`／`meta_clicked`／`[url`／`RichTextLabel`／`window.open`。
+
+畫面入面仍然會**以純文字**出現 `http://www.adobe.com/`（署名）同 `https://scripts.sil.org/OFL`（OFL.txt 本文），但唔可點、遊戲唔會開啟。
+
+### 9.3 「只改呢項」係咪真？
+
+**唔係只改咗 `about.gd` 一個檔**，但 **7 個改動全部都係為同一項修復服務，冇夾帶無關功能**：
+
+| 檔案 | 改咗乜 |
+|---|---|
+| `scripts/ui/about.gd` | 核心：改為純文字 OFL 全文，移除出站連結 |
+| `export_presets.cfg` | `include_filter` 加入 `assets/fonts/OFL.txt`，否則網頁版讀唔到全文 |
+| `tests/content/test_about_credit.gd` | 刪走「必須含 OFL URL」斷言 |
+| `tests/content/test_ui_qa.gd` | 改測全文、純文字、遊戲腳本冇 `shell_open` |
+| `tools/scan_export.sh` | **只改註解**（允許清單本身冇改） |
+| `README.md` | 改為說明可捲動閱讀全文、網址只作展示 |
+| `docs/ci/EXPORT-SCAN.md` | 更新本機掃描紀錄 |
+
+呢次 **冇**改戰鬥邏輯、經文、CI workflow 步驟、gitleaks 設定、字型檔本身。
+
+### 9.4 再匯出同掃描
+
+- gitleaks v8.30.1：只掃 `8253684d..8817386f`、全歷史（5 commits）、工作目錄 dir，全部 **no leaks found**。
+- 官方 Godot 4.7.2 Web release 匯出：單獨 `.ttf/.otf/.woff`＝0；`.pck` 71 個檔（多咗 `OFL.txt`），**冇** addons／tests／tools／docs／`data/scripture`。
+- `bash tools/scan_export.sh export/web`：**exit 0**。22 個 `.gdc` 已解壓掃描。允許網址只有 Godot／MDN 註解，以及署名／`OFL.txt` 入面嘅純文字 `https://scripts.sil.org/OFL`、`http://www.adobe.com/`。冇未允許外連、冇密鑰、冇追蹤碼。
+
+### 9.5 X4／X5 同相關舊項
+
+| # | 覆審狀態 |
+|---|---|
+| X4 兒童離站無確認；Web `window.open` 無 noopener | **已修**（已唔再離站；改為遊戲內顯示全文） |
+| X5 `shell_open(str(meta))` 未鎖死常數 | **已修**（函式同呼叫已刪） |
+| F3 署名／授權可見 | **已關閉**：版權、裁剪改名、OFL 1.1 **全文**均可喺關於頁捲動閱讀 |
+| N1 `OS.shell_open` | **已更新**：遊戲碼返 0 處 |
+
+### 9.6 做唔到嘅嘢
+
+- 未用圖形介面／瀏覽器實機截「關於本遊戲」捲動睇全文；改為讀場景碼、解壓成品腳本，同核對入包嘅 `OFL.txt`。
+- 未再跑 GUT（包括新嘅全文測試）。
+- CI 仍未啟用，冇 Actions 日誌。
