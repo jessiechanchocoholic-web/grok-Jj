@@ -170,15 +170,17 @@ Jessie 已批將 `grok-Jj` 改為私人；日後本遊戲若開獨立程式 repo
 |---|---|---|---|---|---|
 | MGRPG-01 | 撰寫本專案計劃 SSOT，放入 grok-Jj，以 PR 提交 | 文件 Bot（本輪由專案經理 Bot 代行起草） | 無 | 計劃已涵蓋目標、已確認方向、鐵規、已批／未決事項、里程碑、任務表、交接紀錄；Jessie 已批 PR #17 merge | 完成 |
 | MGRPG-02 | 技術選型說明（RPG Maker MZ vs Godot） | 開發 Bot | MGRPG-01 | 2026-12-02 Jessie 親口批用 Godot。比較表保留在本 README 第 4.1 節作紀錄 | 完成 |
-| MGRPG-03 | 撰寫遊戲設計文件（GDD）：主角、世界、循環、任務、耶穌出場、用語表、尊重規範 | 文件 Bot | MGRPG-01（對象、谷 1 章範圍、稱呼「邪魔」、Godot／網頁平台已批；4.5 美術來源仍待批，GDD 須註明） | GDD 與已確認方向及鐵規一致；經文用語跟思高；遊戲內稱「邪魔」；每關 15–30 分鐘；交專案經理 Bot，等 Jessie 批 | 待辦 |
+| MGRPG-03 | 撰寫遊戲設計文件（GDD）：主角、世界、循環、任務、耶穌出場、用語表、尊重規範 | 文件 Bot | MGRPG-01（對象、谷 1 章範圍、稱呼「邪魔」、Godot／網頁平台已批；4.5 美術來源仍待批，GDD 須註明） | GDD 與已確認方向及鐵規一致；經文用語跟思高；遊戲內稱「邪魔」；每關 15–30 分鐘；交專案經理 Bot，等 Jessie 批 | 審查中（草案已交，見 [docs/GDD.md](./docs/GDD.md)；待 Jessie 經專案經理 Bot 批） |
 | MGRPG-04 | 撰寫戰鬥系統規格：四類指令效果、勝敗、成長解鎖、對人幾乎不戰鬥的規則 | 開發 Bot | MGRPG-03；技術已批為 Godot | 規格可直接開發與測試（Godot）；唔將耶穌設成戰鬥數值角色；戰鬥對象稱「邪魔」；交專案經理 Bot 轉 Jessie 批 | 待辦 |
 | MGRPG-05 | 以 Godot 實作第一張地圖（葛法翁）＋前 2–3 個任務可玩網頁原型（iPad Safari 用得）：Grok Build 按已批設計文件寫遊戲程式；開發 Bot 負責整合同 code review 交接 | Grok Build（寫程式）／開發 Bot（整合／code review 交接） | MGRPG-04 已批（及已批 GDD；美術規範 4.5 仍待批，未批可用臨時佔位並標明） | 可走、可對話、可接任務；至少一場針對邪魔的回合制戰鬥；治病任務無對人戰鬥；十字架符合鐵規；網頁版於 iPad Safari 可玩；開發 Bot 已完成整合／code review 交接；QA Bot／安全 Bot 審核通過後先可 merge | 待辦 |
-| MGRPG-06 | 美術資源規範與來源方案（風格、苦像十字架、授權、禁止寫實真人） | 文件 Bot | MGRPG-01；來源方案待 Jessie 批（4.5） | 書面規範＋建議來源清單；無未授權或寫實真人素材；交專案經理 Bot 轉 Jessie 批 | 待辦 |
+| MGRPG-06 | 美術資源規範與來源方案（風格、苦像十字架、授權、禁止寫實真人） | 文件 Bot | MGRPG-01；來源方案待 Jessie 批（4.5） | 書面規範＋建議來源清單；無未授權或寫實真人素材；交專案經理 Bot 轉 Jessie 批 | 審查中（草案已交，見 [docs/ART-SPEC.md](./docs/ART-SPEC.md)；美術來源待 Jessie 批） |
 | MGRPG-07 | 撰寫 QA 計劃並驗收 M2 原型（玩法、思高用語、鐵規、基本平台） | QA Bot | MGRPG-04、MGRPG-05 | 測試計劃齊備；出具通過／失敗報告；阻擋問題已列明；只向專案經理 Bot 回報 | 待辦 |
 | MGRPG-08 | 安全審查：repo 私人設定、素材授權、若有帳號／收集資料／支付則一併審 | 安全 Bot | MGRPG-02；部署方案成形後 | 審查報告交專案經理 Bot；高風險不得在未批下上線 | 待辦 |
 | MGRPG-09 | 撰寫部署檢查清單並準備發布（網址、平台、版本） | 部署 Bot | MGRPG-07、MGRPG-08；Jessie 批部署 | 檢查清單完成；**未經 Jessie 親口批准不得部署或公開發布** | 待辦 |
 
 分派時機：本計劃已批；MGRPG-02 已完成（Godot）。專案經理 Bot 可隨即分派 MGRPG-03、MGRPG-04、MGRPG-06。美術來源（4.5）仍待 Jessie 批。M2 實作（MGRPG-05）須等相關設計文件已批，先由專案經理 Bot 分派給 Grok Build 用 Godot 寫程式；開發 Bot 負責其後的整合同 code review 交接。
+
+設計文件進度（2026-12-02，專案經理 Bot 轉達分派）：GDD 草案見 [docs/GDD.md](./docs/GDD.md)（MGRPG-03）；美術資源規範草案見 [docs/ART-SPEC.md](./docs/ART-SPEC.md)（MGRPG-06）。兩份均為**審查中草案，待 Jessie 經專案經理 Bot 批**；美術來源（4.5）仍待 Jessie 批，未批前唔好鎖定素材。
 
 ---
 
@@ -190,6 +192,7 @@ Jessie 已批將 `grok-Jj` 改為私人；日後本遊戲若開獨立程式 repo
 | 2026-12-02 | 專案經理 Bot | Grok Build | MGRPG-05 | 給 Grok Build 的交接說明（詳細版見第 10 節）：只負責寫遊戲程式，按已批設計文件實作；先讀本 README、`docs/ssot/` 各 SSOT 檔；遵守鐵規與 Rule-First Coding；完成用第 9 節格式向專案經理 Bot 回報。產出須經 QA Bot／安全 Bot 審核先可 merge。 | 技術已批為 Godot。設計文件未批前唔好自行開工，等專案經理 Bot 分派。美術來源（4.5）仍待批，未批前唔好鎖定素材。 |
 | 2026-12-02 | Jessie（經專案經理 Bot） | 專案經理 Bot | MGRPG-01 | 專案經理 Bot 轉達（2026-12-02）：Jessie 親口已批角色分工同溝通（見第 3.1 節）。已更新本 PR #17 分支。 | 其後同日 Jessie 已批本 PR merge，以及 Godot、對象、平台、谷 1 章、免費、稱呼「邪魔」、repo 改私人；美術來源仍待批。見上行。 |
 | 2026-12-02 | Jessie（經專案經理 Bot） | 專案經理 Bot | MGRPG-01 | Jessie 要求將「以馬爾谷福音耶穌生平為基礎的 RPG」整套計劃交由專案經理 Bot 統籌。已按已確認方向起草本 SSOT，放入 `projects/09-馬爾谷福音RPG/`，並更新專案總目錄、STATUS、DECISIONS、HANDOFFS。 | 本 PR 等 Jessie 親口批准先 merge。未決事項（技術選型、年齡／用途、平台、劇情範圍、美術來源、免費定收費、稱呼、repo 可見性）由專案經理 Bot 請 Jessie 批。其後先分派 MGRPG-02／03／06。唔好自行 merge，亦唔好直接問 Jessie（此條適用於其他 Bot）。 |
+| 2026-12-02 | 專案經理 Bot | 文件 Bot | MGRPG-03、MGRPG-06 | 專案經理 Bot 轉達（2026-12-02）：分派 GDD 同美術資源規範草案。文件 Bot 已交 [docs/GDD.md](./docs/GDD.md)（MGRPG-03）同 [docs/ART-SPEC.md](./docs/ART-SPEC.md)（MGRPG-06）草案，經文用思高並已核對來源；美術來源列 3 個選項及建議，**待 Jessie 批**；GDD 第 15 節列出同 MGRPG-04 草案嘅差異。 | 專案經理 Bot 審閱，決定邪魔遭遇／斥責指令方向（GDD 第 13、15 節），再轉 Jessie 批。未批前 Grok Build 唔好當規格實作。 |
 
 後續交接請追加本表，並同步寫入 `docs/ssot/HANDOFFS.md`。
 
