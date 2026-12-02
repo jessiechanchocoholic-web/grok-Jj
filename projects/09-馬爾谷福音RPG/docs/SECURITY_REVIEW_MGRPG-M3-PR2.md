@@ -1,7 +1,7 @@
 # MGRPG-M3 安全審查：私人 repo `mark-gospel-rpg` PR #2（正式像素美術）
 
 - **任務 ID**：MGRPG-M3（專案 09 馬爾谷福音 RPG）
-- **審查者**：安全 Bot ｜ **日期**：2026-12-02（HKT）｜ **狀態**：審查完成（只讀，冇 merge、冇改設定、冇 push main、冇改寫歷史、冇 force push）
+- **審查者**：安全 Bot ｜ **日期**：2026-12-02（HKT）｜ **狀態**：審查完成；同日 22:08 HKT 起補入 Grok Imagine 條款核對（只讀，冇 merge、冇改設定、冇 push main、冇改寫歷史、冇 force push）
 - **對象**：https://github.com/jessiechanchocoholic-web/mark-gospel-rpg/pull/2（分支 `feat/mgrpg-m3-art`，OPEN，可合併）
 - **審查 head SHA**：`f2dbf4cc9e802005d05fb101ca2016da879a0da0`。**已用 `gh pr view` 確認。** 之後如有新 commit，本審查失效，要重審。
 - **base**：`main`＝`6b5e19031181169f1b9e36835da52246c61c30e9`（已核對）。
@@ -21,7 +21,9 @@
 
 HEAD 工作樹已冇 `art-src/`；遊戲成品 PNG 已重新輸出，冇 C2PA／EXIF／prompt／密鑰。gitleaks 零發現；再匯出同 `scan_export.sh` 通過；遊戲碼仍 0 個 `shell_open`／HTTP／WebSocket／JavaScriptBridge；`.github` 仍然唔存在；`.gitleaks.toml` 同 export 排除規則相對 `main` **無改**。抽睇畫面同歷史原圖：像素卡通、未見十字架、未見寫實真人。
 
-**條件**：合併 PR #2 時**唔好用普通 merge**，以免 `4ebd520` 嘅 14 張 AI 原圖（連 C2PA）進入 `main` 歷史。建議 squash（或重建唔含該 commit 樹嘅分支）。公開 repo 或把 git 歷史带到 `mark-gospel-rpg-web` 之前，要另作歷史清理評估。**改寫歷史／force push 必須 Jessie 親口批；本審查只評估，冇做。**
+**條件**：合併 PR #2 須用 **squash merge**，以免 `4ebd520` 嘅 14 張 AI 原圖（連 C2PA）進入 `main` 歷史。公開 repo 或把 git 歷史带到 `mark-gospel-rpg-web` 之前，要另作歷史清理評估。**改寫歷史／force push 必須 Jessie 親口批；本審查只評估，冇做。** 公開發佈前必須依 Brand Guidelines 喺發佈位置清晰顯示「Created with Grok」（見 §8）。
+
+**Jessie 決定（2026-12-02 22:04 HKT，經專案經理 Bot 轉達，已核對）**：AI 工具用 Grok Imagine；PR #2 用 squash merge；歷史清理暫時唔做。本 SSOT PR 仍要 Jessie 親自批准先 merge。
 
 ---
 
@@ -39,7 +41,7 @@ HEAD 工作樹已冇 `art-src/`；遊戲成品 PNG 已重新輸出，冇 C2PA／
 | C1 | `.github`／設定 | 資訊（通過） | repo 仍然冇 `.github/`。`.gitleaks.toml`、`export_presets.cfg` 相對 `main` 無改（排除仍係 `addons/gut/*, tests/*, tools/*, export/*, docs/*, data/scripture/*`）。`.gitignore` 只加咗 `art-src/`。 |
 | C2 | 遊戲碼出站 | 資訊（通過） | `scripts／scenes／data／project.godot`：**0** 個 `OS.shell_open`／`HTTPRequest`／`WebSocket`／`JavaScriptBridge`。 |
 | L1 | ASSET-LIST 對應 | 資訊（通過） | `assets/art` 51 張 PNG **全部列出**，SHA-256 前 16 位 **全部相符**。冇 Kenney。冇漏列遊戲美術檔。 |
-| L2 | AI 條款（MGRPG-08） | **低** | 工具已可核實為 xAI Grok Imagine。遊戲片尾／關於只寫「AI 生成」，未寫「Grok／xAI」或 MGRPG-08 建議嘅「Created with Grok」。純 AI 輸出版權不確定，ASSET-LIST 已標「不適用」。 |
+| L2 | AI 條款／署名 | **公開發佈前必改**（由低升） | 2026-12-02 已核對現行 SpaceXSI Consumer ToS（Last Updated Oct 27, 2026）同 Brand Guidelines（Feb 14, 2025）。條款統一管「Output」，冇單獨提 Grok Imagine。用戶保留 User Content 擁有權，但使用 Output 必須依品牌指引署名。遊戲而家只寫「AI 生成」，**未**寫「Created with Grok」。純 AI 輸出版權未必受保護（對應 MGRPG-08／已批決定）。詳見 §8。 |
 | L3 | ASSET-LIST 用詞／路徑 | **低** | 來源欄寫箱內路徑 `/workspace/mgrpg/art-src-ai/`；介面框其實係腳本繪製，卻標「AI 生成（程式繪製）」。`docs/screenshots/m3` 未列入（遊戲截圖，可接受）。 |
 | A1 | 畫面鐵規抽睇 | 資訊 | 標題、序章、會堂、戰鬥、西滿家、傍晚門前、片尾，以及歷史角色表：皆像素卡通，**未見十字架**，**未見寫實／真人樣**。邪魔為抽象紫影。 |
 | H1 | git 歷史仍有 AI 原圖 | **中** | 見 §6。HEAD 已刪，但 `4ebd520`／`1c56f0f` 仍可取出約 4.1 MiB、14 張 JPEG。普通 merge 會寫入 `main` 歷史。 |
@@ -90,14 +92,15 @@ HEAD 工作樹已冇 `art-src/`；遊戲成品 PNG 已重新輸出，冇 C2PA／
 ## 3. 必改項
 
 **合併 PR #2 前：**
-1. **（中，合併方式）** 請用 **squash merge**（或由頭再建一條唔包含 `4ebd520` 樹嘅分支再 PR），令 `main` 歷史**唔出現** `art-src/ai/*.jpg`。普通 merge／rebase 保留該 commit 的話，原圖會永久留喺預設分支歷史。呢項要專案經理 Bot 轉達；**實際點樣 merge 由 Jessie 決定**。
+1. **（中，合併方式）** 用 **squash merge**，令 `main` 歷史**唔出現** `art-src/ai/*.jpg`。Jessie 已於 2026-12-02 22:04 HKT（經專案經理 Bot 轉達）批准 squash。普通 merge 仍會把原圖寫入預設分支歷史，唔好用。
 
 **公開發佈／把 git 歷史帶到公開地方之前：**
-1. 公開成品 repo `mark-gospel-rpg-web` **只可放已批 export**，唔好把 `mark-gospel-rpg` 連歷史 mirror 過去。
-2. 若要把私人遊戲 repo 改公開，或任何會暴露完整 git 物件嘅動作：先做歷史清理（見 §6），**要 Jessie 親口批**。
-3. **建議（低）**：片尾／關於嘅美術署名補「Grok Imagine（xAI）」或「Created with Grok」；ASSET-LIST 去掉本機絕對路徑，介面框改標「程式繪製」。
+1. **（公開前必改）** 片尾製作名單同「關於本遊戲」須以清晰可見方式顯示 **「Created with Grok」**（Brand Guidelines 指定用語；圖像用呢句，唔用「Written with Grok」）。可同時保留「AI 生成」披露（Consumer ToS 寫明可能需要）。而家只寫「AI 生成」**未符合**署名要求。
+2. 公開成品 repo `mark-gospel-rpg-web` **只可放已批 export**，唔好把 `mark-gospel-rpg` 連歷史 mirror 過去。
+3. 若要把私人遊戲 repo 改公開，或任何會暴露完整 git 物件嘅動作：先做歷史清理（見 §6），**要 Jessie 親口批**。Jessie 已於 22:04 決定歷史清理暫時唔做（repo 仍 private 嘅前提下）。
+4. **建議（低）**：ASSET-LIST 去掉本機絕對路徑，介面框改標「程式繪製」。
 
-合併仍然只可由 **Jessie 以自己嘅話批准**。
+合併仍然只可由 **Jessie 以自己嘅話批准**（squash 已獲親口批；實際按掣仍須按其指示）。
 
 ---
 
@@ -149,17 +152,144 @@ HEAD 工作樹已冇 `art-src/`；遊戲成品 PNG 已重新輸出，冇 C2PA／
 - 只讀：`gh`、`git fetch`／`checkout` 到指定 SHA、gitleaks、Godot 官方 binary 匯出、由 `git show` 把歷史檔寫到 `/tmp` 核對。冇 push 去 `mark-gospel-rpg`，冇改設定，冇 filter-repo，冇 force push。
 - 未喺 iPad Safari 實機測；未跑 GUT；CI 仍未啟用。
 - 美術抽睇唔等於全面驗收每一塊磚、每一個像素。
-- 未逐條重取 xAI 最新條款全文（依 MGRPG-08 既有結論＋今次 C2PA 工具名）。
+- 條款：2026-12-02 以 `curl`（瀏覽器 User-Agent）確認 `https://x.ai/legal/*` **308** 轉到 `https://spacexsi.com/legal/*`；再用 WebFetch 取回 Consumer／Enterprise ToS、AUP、Brand Guidelines 全文，並逐張核對提供嘅截圖。截圖集**冇**拍到 Consumer ToS 年齡段落，該段只引用官網原文。
 - 唔係法律意見。
 
 ## 5. 合併條件
 
-- **PR #2 只可由 Jessie 以自己嘅話批准先 merge。** Bot 轉述唔算。
-- 本審查建議：**批准嘅同時指定 squash**（或同等唔把 `4ebd520` 寫入 `main` 嘅做法）。
-- 本 SSOT PR 亦要 Jessie 親自批准先 merge。
+- Jessie 已於 2026-12-02 22:04 HKT（經專案經理 Bot 轉達）批准：用 Grok Imagine、PR #2 **squash merge**、歷史清理暫緩。實際合併仍須按其指示執行；Bot 唔好自行 merge。
+- 本 SSOT PR（grok-Jj #25）亦要 Jessie 親自批准先 merge。
 
 ## 7. 來源（2026-12-02 取回／核對）
 
 - PR：https://github.com/jessiechanchocoholic-web/mark-gospel-rpg/pull/2 （head `f2dbf4cc9e802005d05fb101ca2016da879a0da0`）
 - 前序：`SECURITY_REVIEW_MGRPG-08.md`、`SECURITY_REVIEW_MGRPG-M2-PR1.md`
 - C2PA／工具名：由 `4ebd520` 原圖 APP11 字串讀出（Grok Imagine、SpaceXAI）
+- 條款全文（2026-12-02 取回）：[Consumer ToS](https://spacexsi.com/legal/terms-of-service)、[Enterprise ToS](https://spacexsi.com/legal/terms-of-service-enterprise)、[AUP](https://spacexsi.com/legal/acceptable-use-policy)、[Brand Guidelines](https://spacexsi.com/legal/brand-guidelines)。`x.ai/legal/*` 308 至上述網址。
+- 截圖證據：`evidence/grok-imagine-terms/`（檔名對照見該目錄 `FILENAME-MAP.md`）
+
+## 8. Grok Imagine 條款核對（2026-12-02）
+
+**本節唔係法律意見。** 以下係對公開條款嘅核對同引用，供專案經理 Bot／Jessie 判斷，唔構成法律建議。
+
+公司現稱 **SpaceX Super Intelligence LLC（SpaceXSI）**。用瀏覽器 User-Agent 訪問 `https://x.ai/legal`、`https://x.ai/legal/terms-of-service`、`https://x.ai/legal/terms-of-service-enterprise`、`https://x.ai/legal/acceptable-use-policy`、`https://x.ai/legal/brand-guidelines`，均 **HTTP 308** 轉到對應嘅 `https://spacexsi.com/legal/…`。四份現行文件全文（WebFetch）**都冇出現「Grok Imagine」**；圖像生成同其他產出一律稱為 **Output**（Brand Guidelines 則寫 “If you used Grok to generate text or images”）。本遊戲原圖 C2PA 標示 `softwareAgent: Grok Imagine`、組織 SpaceXAI，故仍按 Grok／SpaceXSI 呢套條款理解。
+
+使用 **consumer 帳戶**（Grok 消費者服務，而非已簽約嘅 Enterprise API）即受 **Consumer ToS** 同 AUP、Brand Guidelines 約束。Enterprise ToS 另錄，方便對照，但除非另有企業合約，否則唔適用於今次製作。
+
+### 8.1 結論（商用／署名）
+
+- **可以將 Output 用於本遊戲並發佈**：Consumer ToS 規定，在適用法律允許範圍內、作為用戶同 SpaceXSI 之間，用戶**保留 User Content（含 Output）擁有權**。條款**沒有**獨立「商用授權」章節；「personal, commercial, or other purposes」只出現在集體訴訟棄權，表明 consumer 服務並非寫成限於非商業用途。結合擁有權條款，合理理解為可用於本天主教遊戲發佈，但必須遵守署名、AUP 同可能嘅 AI 披露。此理解唔係法律意見。
+- **公開發佈前必須署名「Created with Grok」**：Consumer ToS 要求使用 Output 時「obtain our permission and attribute your generation of the Output to the Service, as detailed in our Brand Guidelines」。Brand Guidelines（2025-02-14）要求喺 Grok 生成物料**發佈或分發之處**，以清晰可讀方式顯示「Created with Grok」或「Written with Grok」。圖像應使用 **「Created with Grok」**。而家片尾／關於只寫「AI 生成」，**未達此要求**。此項由先前嘅低風險建議，升為**公開發佈前必改**。私人原型試玩若尚未對外廣泛發佈，可喺公開上線前補上。
+- **考慮同時保留／加強「AI 生成」披露**：Consumer ToS「AI-Generated Disclosures」寫明，你可能需要自行加上、或由 SpaceXSI 加上「由人工智能生成或改動」嘅披露。遊戲已有「AI 生成」字樣，建議公開時與「Created with Grok」一併保留。
+- **兒童受眾唔等於違反年齡限制**：Consumer ToS 最低年齡（13 歲；13–17 歲要家長或監護人同意）約束嘅係**使用 Grok 服務嘅人**（即 Jessie／開發者），唔係遊玩本遊戲嘅終端玩家。Enterprise ToS 另註企業用戶須 18 歲或以上。截圖集**沒有**拍到 Consumer 年齡段落（見下），該段以官網原文為準。AUP 禁止「Sexualizing or exploiting children」；本審查抽睇嘅美術未見此類內容。
+- **AI 圖版權未必受保護**：Output「may not be unique」；權利唔延伸到他人相似產出。此點對應 MGRPG-08 同 Jessie 已批決定（片尾須標「AI 生成」；接受 AI 圖可能冇版權保護）。唔好聲稱獨家版權。
+- **AUP**（2026-08-14）禁止 scraping／harvesting／**reselling any Input or Output**，以及性化或剝削兒童等。把用戶擁有嘅 Output 作為遊戲美術發佈，同批量轉售或擷取 Output 唔應混為一談；若有疑問應另諮詢。亦禁止剝除來源元數據；本 PR 成品 PNG 經 Pillow 重存已冇 C2PA，歷史原圖仍有 C2PA——公開前如需保留出處證明，可考慮另存紀錄（唔等於而家要改寫 git 歷史）。
+
+### 8.2 Consumer Terms of Service
+
+- **URL**：https://spacexsi.com/legal/terms-of-service（由 https://x.ai/legal/terms-of-service 308 轉入）
+- **頁面標示**：Terms of Service - Consumer；**Last Updated: October 27, 2026**（有 previous version 連結）
+- **截圖**：`evidence/grok-imagine-terms/consumer-tos_top_date.png`（頁首／日期；此檔來自原檔 `consumer-tos_minors_age.png`，檔名已更正）、`consumer-tos_ownership_attribution.png`、`consumer-tos_ai_disclosure.png`
+
+![Consumer ToS 頁首同更新日期](evidence/grok-imagine-terms/consumer-tos_top_date.png)
+
+**擁有權同署名（§4 User Content）：**
+
+> You Own Your User Content. You may provide input … to the Service (“ Input”) and receive output from the Service (excluding output from Grokipedia and excluding system metadata and logs) based on the Input (“ Output”). Collectively, Input and Output are “ User Content.”
+
+> To the extent permitted by applicable law, and as between you and SpaceXSI, you retain your ownership rights to the User Content. … When using Output or SpaceXSI’s name, logos, trademarks, or other brand elements, you are required to obtain our permission and attribute your generation of the Output to the Service, as detailed in our Brand Guidelines.
+
+中文：在適用法律允許範圍內，用戶同 SpaceXSI 之間，用戶保留 User Content（含 Output）擁有權。使用 Output 或品牌元素時，須取得對方許可，並按《品牌指引》把產出歸於本服務。
+
+![Consumer ToS 擁有權同署名要求](evidence/grok-imagine-terms/consumer-tos_ownership_attribution.png)
+
+同一節授予 SpaceXSI「irrevocable, perpetual, transferable, sublicensable, royalty-free, and worldwide」權利，以使用、複製、處理、散布 User Content，包括維持服務、改進產品同其他業務目的。即用戶保留擁有權，同時畀出非常廣泛、永久嘅授權。
+
+**AI 披露同「未必獨特」：**
+
+> AI-Generated Disclosures. When you generate Output using the Service, including through Agentic Actions, you may be required to apply or SpaceXSI may apply a disclosure stating that the content was generated or altered by artificial intelligence. By using the Service, you agree that you will apply such disclosures or such disclosures may be applied by SpaceXSI to your Outputs.
+
+> Similarity of Content. Due to the nature of artificial intelligence, Outputs may not be unique, and different users may receive similar Output from our Service. Your rights to the Output do not extend to others’ rights, and you agree that we are not liable for such similarity of Outputs.
+
+中文：可能需要標明 AI 生成或改動；Output 可能唔獨特，你嘅權利唔覆蓋他人相似產出。
+
+![Consumer ToS AI 披露同相似性](evidence/grok-imagine-terms/consumer-tos_ai_disclosure.png)
+
+**年齡（官網原文；截圖集未包括此段）：** 提供嘅 10 張圖之中，原檔名 `consumer-tos_minors_age.png` 實際只係 Consumer ToS **頁首同目錄**，完全睇唔到年齡條款。以下引自 2026-12-02 取回嘅全文（§2 Registration and Access）：
+
+> Minimum Age. You must be at least 13 years old or the minimum age required in your country to use the Service, and you must confirm that you meet the minimum age requirement. If you are a teenager between the ages of 13 and 17 years old, you must have your parent or legal guardian's permission to use the Service, and they must agree to our Terms of Service. If you are the parent or legal guardian of a minor using the Service, you and the minor accept and agree to be bound by these Terms and are responsible for all use of the Service.
+
+中文：使用**本服務**須至少 13 歲（或所在地更高門檻）；13–17 歲須家長或監護人同意。此限制針對用 Grok 嘅人，唔係遊戲終端玩家。
+
+**「personal / commercial」出現位置（同樣無獨立截圖，引自全文 §14）：**
+
+> THE FOREGOING APPLIES TO ALL USERS (BOTH NATURAL PERSONS AND ENTITIES), REGARDLESS OF WHETHER YOU HAVE OBTAINED OR USED THE SERVICE FOR PERSONAL, COMMERCIAL, OR OTHER PURPOSES.
+
+中文：呢句係集體訴訟／陪審團棄權嘅適用範圍，**不是**單獨嘅商用授權條款。它表明不論個人、商業或其他用途都受同一套 Consumer ToS 約束。
+
+### 8.3 Enterprise Terms of Service（對照；非今次製作依據）
+
+- **URL**：https://spacexsi.com/legal/terms-of-service-enterprise
+- **頁面標示**：Terms of Service - Enterprise；**Last Updated: October 27, 2026**
+- **截圖**：`enterprise-tos_top_date.png`（來自原檔 `enterprise-tos_no_misrepresent_human.png`）、`enterprise-tos_output_ownership.png`
+
+![Enterprise ToS 頁首、更新日期同 18+ 註](evidence/grok-imagine-terms/enterprise-tos_top_date.png)
+
+> *Note: These terms are for enterprise (business) users of the SpaceXSI API and related SpaceXSI Services (including Grok) who are at least 18 years old. For consumer use of Grok, please see our Terms of Service — Consumer.
+
+中文：企業條款適用於 API 及相關商業服務用戶，且須 **18 歲或以上**。消費者請用 Consumer ToS。
+
+> 3.2. Rights in Input and Output. Customer (a) retains all right, title, and interest (including all intellectual-property rights) in and to the Input; and (b) owns all right, title, and interest in the Output in perpetuity and, to the fullest extent possible under applicable law, SpaceXSI hereby assigns to Customer all of its right, title, and interest in such Output (but excluding, for clarity, the SpaceXSI Technology (defined below)). … Customer will not, and will not permit any third party to: (i) use any Output to train any foundation models, large language models, or other artificial intelligence systems except as may be expressly permitted in an Order Form; or (ii) misrepresent that any Output was human-generated.
+
+中文：Customer 永久擁有 Output；SpaceXSI 在法律允許範圍內轉讓其對 Output 嘅權利（不包括 SpaceXSI 技術）。不得將 Output 用於訓練模型（除非訂單另准），亦**不得謊稱 Output 係人手製作**。後一句同「Created with Grok」／AI 披露方向一致。
+
+![Enterprise ToS §3.2 Output 擁有權同不得謊稱人手做](evidence/grok-imagine-terms/enterprise-tos_output_ownership.png)
+
+### 8.4 Acceptable Use Policy
+
+- **URL**：https://spacexsi.com/legal/acceptable-use-policy
+- **頁面標示**：SpaceX Super Intelligence Acceptable Use Policy；**Effective: August 14, 2026**
+- **截圖**：`aup_top_date.png`（來自原檔 `enterprise-tos_top_date.png`）、`aup_children_and_output_restrictions.png`（來自原檔 `aup_top_date.png`）
+
+![AUP 頁首同生效日期](evidence/grok-imagine-terms/aup_top_date.png)
+
+> Scraping, harvesting or reselling any Input or Output, or distilling model data or Outputs
+
+> Sexualizing or exploiting children
+
+中文：禁止擷取、收集或轉售任何 Input／Output，或蒸餾模型數據；禁止性化或剝削兒童。AUP 適用於消費者同企業用戶。
+
+![AUP：轉售 Output 同兒童相關禁制](evidence/grok-imagine-terms/aup_children_and_output_restrictions.png)
+
+### 8.5 Brand Guidelines
+
+- **URL**：https://spacexsi.com/legal/brand-guidelines
+- **頁面標示**：SpaceX Super Intelligence Brand Guidelines；**February 14, 2025**
+- **截圖**：`brand-guidelines_content_attribution.png`（來自原檔 `aup_children_and_output_restrictions.png`；選呢張係因為完整顯示兩句指定用語，無 cookie 橫幅遮擋。原檔名正確嘅另一張被橫幅裁切，唔另存。）
+
+> If you used Grok to generate text or images, please attribute them to SpaceXSI and Grok by displaying one of the following phrases in a legible and noticeable manner wherever the Grok-generated material is published or distributed:
+>
+> - Written with Grok
+> - Created with Grok
+
+中文：用 Grok 生成文字或圖像，須在該物料**發佈或分發嘅位置**，以清晰可讀、可被注意嘅方式顯示上述其中一句。本遊戲美術應使用 **「Created with Grok」**。
+
+![Brand Guidelines：Created with Grok／Written with Grok](evidence/grok-imagine-terms/brand-guidelines_content_attribution.png)
+
+### 8.6 截圖檔名錯位同未入庫檔
+
+提供嘅 10 張圖有 **7 張檔名同畫面唔對**（詳見 `evidence/grok-imagine-terms/FILENAME-MAP.md`）。庫內 8 張已改用正確檔名。未入庫兩張：原 `consumer-tos_top_date.png` 其實係 Enterprise 頁首（避免同真正 Consumer 頁首混淆）；原 `brand-guidelines_content_attribution.png` 被 cookie 橫幅裁切署名句。
+
+**沒有任何一張拍到 Consumer ToS 年齡條款。** 「personal, commercial」句亦無專圖。該兩段以 2026-12-02 官網全文為準。
+
+畫面未見登入帳戶名、私人電郵或本機路徑。部分幀有公開 cookie 橫幅同 legal@x.ai。原檔已無 EXIF／tEXt／iTXt；入庫檔保持 IHDR／IDAT／IEND。
+
+### 8.7 Jessie 22:04 HKT 決定（經專案經理 Bot 轉達）
+
+2026-12-02 **22:04 HKT**，Jessie 親口批准（由專案經理 Bot 轉達，安全 Bot 按此記錄，並未直接聯絡 Jessie）：
+
+1. AI 工具採用 **Grok Imagine**；
+2. `mark-gospel-rpg` **PR #2 用 squash merge**；
+3. **歷史清理暫時唔做**。
+
+本節條款核對支持喺 Consumer ToS 下使用 Grok Imagine 產出嘅像素美術，但公開發佈前必須補上「Created with Grok」。squash 與暫緩清歷史，同 §3、§6 建議一致（repo 仍 private）。**grok-Jj PR #25 同實際按掣合併，仍須 Jessie 親自批准／指示；本審查唔 merge。**
