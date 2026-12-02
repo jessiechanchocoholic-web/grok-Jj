@@ -1,13 +1,13 @@
 # MGRPG-04 Godot 實作交接（技術結構建議）
 
-- **狀態**：部分已批、部分建議待批（本 PR。戰鬥終結、指令「叱責」、三關＋序章、美術／音樂來源已批。引擎版本釘選、託管、測試框架等仍待批。未完成批核前，Grok Build 唔好當全部定稿開工。）
+- **狀態**：部分已批、部分專案經理 Bot 定（試玩後可調）、部分待 Jessie 批（本 PR。對齊 GDD v0.3／§15.4。戰鬥終結、指令「叱責」、三關＋序章、美術／音樂來源已批。數值與介面預設見規格第 19.2 節。Godot 版本釘選、託管、測試框架等見第 10.3 節，待 Jessie 批。未完成批核前，Grok Build 唔好當全部定稿開工。）
 - **任務 ID**：MGRPG-04（配合戰鬥系統規格）
 - **最後更新**：2026-12-02
 - **致**：Grok Build（寫程式）／開發 Bot（其後整合與 code review）／QA Bot
 - **必讀規格**：[MGRPG-04-戰鬥系統規格.md](./MGRPG-04-戰鬥系統規格.md)
 - **專案計劃**：[../README.md](../README.md)
 
-本文件技術選項（精確版本號、託管位置、測試框架、資料夾是否獨立 repo）仍標 **建議，待批**。下列已批，唔好重問：引擎用 Godot；第一版網頁、iPad Safari、免費；遊戲程式 repo 必須私人並須 Jessie 親口批准先開；驅魔由耶穌一句話完成（玩家永不自行驅魔；盤據最低 1，壓低線 `hold_yield` 預設 6）；指令顯示名「叱責」，日誌「你叱責邪魔。（盤據 -N）」；第一版為序章＋會堂驅魔＋西滿家＋傍晚門前，不納入谷 1:35-45；**角色為 AI 卡通**（人手核對鐵規）；**地圖與 UI 用 CC0**；**音樂為 CC0、無人聲**。
+本文件技術選項（精確版本號、託管位置、測試框架、資料夾是否獨立 repo）仍標 **待 Jessie 批**。下列已批，唔好重問：引擎用 Godot；第一版網頁、iPad Safari、免費；遊戲程式 repo 必須私人並須 Jessie 親口批准先開；驅魔由耶穌一句話完成（玩家永不自行驅魔；盤據最低 1，壓低線 `hold_yield` 預設 6）；指令顯示名「叱責」，日誌「你叱責邪魔。（盤據 -N）」；第一版為序章＋會堂驅魔＋西滿家＋傍晚門前，不納入谷 1:35-45；**角色為 AI 卡通**（人手核對鐵規）；**地圖與 UI 用 CC0**；**音樂為 CC0、無人聲**。唔設練習戰；第 16 節只係設計用數值演練。祈禱文如顯示，只可用 PR #19 的 [PRAYERS.md](https://github.com/jessiechanchocoholic-web/grok-Jj/blob/5807a38bf03908cbe3f0c897fd110922ced364a5/projects/09-%E9%A6%AC%E7%88%BE%E8%B0%B7%E7%A6%8F%E9%9F%B3RPG/docs/PRAYERS.md)（待 QA 核對）。`guarding` 只減輕玩家受到的擾亂。
 
 Grok Build 請等 Jessie 批核本規格與 GDD、並經專案經理 Bot 分派 MGRPG-05 後先寫程式。產出須經 QA Bot／安全 Bot 審核，未經 Jessie 批准唔好 merge、唔好公開部署。
 
@@ -22,8 +22,8 @@ Grok Build 請等 Jessie 批核本規格與 GDD、並經專案經理 Bot 分派 
 | 語言 | **只准 GDScript** | Godot 4 的 C# **不能**匯出到 Web（官方文件仍如此寫）。已批平台係網頁，故排除 C# 與 .NET 編輯器組建 |
 | 渲染 | 專案主渲染用 **Compatibility**（GL Compatibility／WebGL 2.0） | Web 只支援 Compatibility；Forward+／Mobile 不能在瀏覽器跑。請由專案建立時就用 Compatibility，以免編輯器預覽同網頁觀感分歧 |
 | 輸入 | 鍵鼠 + **觸控**（按鈕最小約 48×48 CSS 像素） | iPad Safari |
-| 音訊 | 網頁須喺**第一次點擊／輕觸**後先解鎖 AudioContext；開場加「輕觸開始」 | 瀏覽器自動播放限制 |
-| 解析度 | 設計解析度建議 **1280×800**（或 1180×820 對齊 iPad 橫向可用區），`stretch_mode = canvas_items`，`stretch_aspect = expand` | 覆蓋常見 iPad 橫／直向；戰鬥 UI 以橫向為主，直向要可捲動或自動重排，避免遮住指令鈕 |
+| 音訊 | 網頁須喺**第一次點擊／輕觸**後先解鎖 AudioContext；開場加「輕觸開始」 | 瀏覽器自動播放限制。專案經理 Bot 定，試玩後可調 |
+| 解析度 | 設計解析度 **1280×800**（或 1180×820 對齊 iPad 橫向可用區），`stretch_mode = canvas_items`，`stretch_aspect = expand` | 覆蓋常見 iPad 橫／直向；戰鬥 UI 以橫向為主，直向要可捲動或自動重排，避免遮住指令鈕。專案經理 Bot 定，試玩後可調。本表其餘項（版本、語言、渲染）仍待 Jessie 批 |
 
 升級到 4.8 stable 或之後的維護版本，須另經專案經理 Bot 請 Jessie 批，唔好私下跟 RC。
 
@@ -208,7 +208,7 @@ func is_input_locked() -> bool
 ```
 SkillUnlockService.refresh(progress) -> PackedStringArray  # 新解鎖的 skill_id
 RewardService.apply_first_clear(progress, encounter_id, quest_id) -> Dictionary
-# 禁止 xp 欄位；重打不改變 follow_level
+# 禁止 xp 欄位；重打不改變 follow_level；唔設練習戰
 # 奇蹟 ID 表述為見證耶穌驅魔，不是玩家驅魔
 ```
 
@@ -254,7 +254,7 @@ RewardService.apply_first_clear(progress, encounter_id, quest_id) -> Dictionary
 
 `data/skills/unlocks.json` 按規格第 12 節列出條件（`min_follow_level`、`required_miracle_prefix`、`required_quest_ids`、`any_miracle` 等）。載入時須驗證：`display_name` 含「邪魔」當且僅當該檔是 spirit；不准出現 `xp`、`hp` 欄位（CI 可用簡單 JSON 檢查）。
 
-經文句子（若日後要顯示）另放 `data/scripture/`，未審批／未核對的句子唔好進正式包。章節引用可先寫。
+經文句子（若日後要顯示）另放 `data/scripture/`，未審批／未核對的句子唔好進正式包。章節引用可先寫。**祈禱文**如顯示，只可從 [PRAYERS.md](https://github.com/jessiechanchocoholic-web/grok-Jj/blob/5807a38bf03908cbe3f0c897fd110922ced364a5/projects/09-%E9%A6%AC%E7%88%BE%E8%B0%B7%E7%A6%8F%E9%9F%B3RPG/docs/PRAYERS.md)（PR #19，待 QA 核對）複製到 `data/prayers/`，**不可另寫或憑記憶撰寫**。
 
 ---
 
@@ -268,7 +268,7 @@ RewardService.apply_first_clear(progress, encounter_id, quest_id) -> Dictionary
 2. **狀態機**：`EncounterGate` 拒絕對人／耶穌開戰（AC-01、AC-15）；拒絕對序章／西滿家／傍晚門前開戰（AC-21）；`jesus_completes_exorcism` 不為 true 則拒絕（AC-22）；`hold <= hold_yield` 且 `hold >= 1` 時進入 `JESUS_WORD`，播完後先可 `VICTORY`（AC-09）；全程不得出現 `hold == 0`（AC-24）；安定 0 撤退（AC-10）；12 回合未到壓低線則逾時、文案「還沒等到平靜」（AC-11）；非法指令 no-op。
 3. **逃離**：注入 RNG，分別鎖定成功與失敗（AC-08）。
 4. **獎勵／解鎖**：首次與重打（AC-12、AC-13、AC-14）；確認資料結構無 `xp`。
-5. **演練**：以規格第 16 節為藍本，逐步 assert（AC-20）。第 7 回合叱責後盤據為 2（≤ 6），不進入敵方第 7 回合，經 `JesusWord` 才勝利。期望值寫死在測試。
+5. **設計用數值演練**（唔係遊戲內練習戰）：以規格第 16 節為藍本，逐步 assert（AC-20）。第 7 回合叱責後盤據為 2（≤ 6），不進入敵方第 7 回合，經 `JesusWord` 才勝利。期望值寫死在測試。遊戲內唔設練習戰或獨立教學戰鬥。
 6. **手動／裝置**（QA Bot，MGRPG-07）：iPad Safari 觸控、音訊解鎖、直橫向、戰鬥文案與鐵規（AC-18）。
 
 Headless 建議：
@@ -302,27 +302,46 @@ CI 必須跑 headless 測試；測試失敗則唔出 Web artifact。
 2. `battle_types` + `battle_formulas` + 單元測試（先全綠）。
 3. `BattleSession` 狀態機 + `EncounterGate` + 獎勵／解鎖。
 4. 最簡 UI（四指令顯示「叱責／禱告／呼求／見證／堅守／逃離」、兩條敘述條、日誌）；角色／地圖／UI 按已批來源，未到位則用佔位並標明。
-5. 會堂一場可玩循環：盤據壓至 `hold_yield`（6）且不低於 1 → 不可操作的 `JesusWord`（谷 1:25-26，即驅魔本身）→ 勝利文案「邪魔出去了」。允許重玩，不發額外獎勵。
+5. 會堂一場可玩循環：盤據壓至 `hold_yield`（6）且不低於 1 → 不可操作的 `JesusWord`（谷 1:25-26，即驅魔本身）→ 勝利文案「邪魔出去了」。允許重玩，不發額外獎勵。**唔設練習戰。**
 6. 確認序章、西滿家、傍晚門前無 `start_battle`。
 7. Web 單線程匯出，iPad Safari 冒煙測試；音樂 CC0、無人聲，首次輕觸解鎖。
 8. 交開發 Bot code review，再交 QA／安全；唔自行 merge。
 
 ---
 
-## 10. 已批與仍待批（集中）
+## 10. 已批、已定與仍待批（集中）
 
-### 已批（唔好重問）
+### 10.1 已批（唔好重問）
 
-- 驅魔終結與「叱責」用字、第一版三關＋序章、不納入谷 1:35-45（見戰鬥規格第 19.1 節）
+- 驅魔終結與「叱責」用字、第一版三關＋序章、不納入谷 1:35-45；完成關 3 後跟隨程度 3→4（見戰鬥規格第 19.1 節）
 - 角色 AI 卡通；地圖與 UI 為 CC0；音樂 CC0、無人聲
+- 會堂戰允許重玩、不發額外獎勵；**唔設練習戰**
+- 序章呈現：谷 1:17 原文＋原創旁白「這句話，你也聽見了。」（旁白唔係耶穌講）
+- 祈禱文如顯示，只可用 [PRAYERS.md](https://github.com/jessiechanchocoholic-web/grok-Jj/blob/5807a38bf03908cbe3f0c897fd110922ced364a5/projects/09-%E9%A6%AC%E7%88%BE%E8%B0%B7%E7%A6%8F%E9%9F%B3RPG/docs/PRAYERS.md)（待 QA 核對）
+- `guarding` 只減輕玩家受到的擾亂；被附者冇數值、唔係目標
 
-### 仍為建議，待批
+### 10.2 專案經理 Bot 定，試玩後可調
 
-1. 釘用 Godot **4.7.2-stable**（唔用 4.8 RC），只用 GDScript + Compatibility。
-2. Web 匯出關閉執行緒（單線程），以遷就 iPad Safari 同 GitHub Pages 不能設 COOP／COEP。
-3. 託管首選 **Cloudflare Pages**；遊戲程式用獨立私人 repo（名稱待定）；唔把 Godot 專案提交進 `grok-Jj`。
-4. 資料用 JSON；測試框架用 GUT；CI 用 GitHub Actions headless 測試＋匯出，但不自動公開發布。
-5. 設計解析度 1280×800、首次輕觸解鎖音訊。
-6. 本 API 與資料夾結構作為 MGRPG-05 起點。
+採用戰鬥規格第 19.2 節現有預設，標示方式一律為「專案經理 Bot 定，試玩後可調」：
+
+1. 具體數值預設（安定 20、會堂盤據 24、擾亂 4、`hold_yield` 6 等，見規格第 5、8、16 節）。
+2. 介面用詞：「心靈安定」「盤據」「專注」。
+3. `serve_care` 服事效率：所需操作次數或等待時間為原本的 80%。
+4. 第一版不提供戰鬥中存檔；刷新或重新載入視同撤退且不發獎勵。
+5. 設計解析度 1280×800。
+6. 首次輕觸解鎖音訊。
+
+### 10.3 待 Jessie 批
+
+1. 釘用 Godot **4.7.2-stable**（唔用 4.8 RC）。
+2. 只用 GDScript，並用 Compatibility 渲染器。
+3. Web 匯出關閉執行緒（單線程），以遷就 iPad Safari 同 GitHub Pages 不能設 COOP／COEP。
+4. 託管首選 **Cloudflare Pages**。
+5. 遊戲程式用獨立私人 repo（名稱待定）；唔把 Godot 專案提交進 `grok-Jj`。
+6. 測試框架用 GUT，以及對應的 CI 流程（GitHub Actions headless 測試＋匯出，但不自動公開發布）。
+
+本 API 與資料夾結構可作為 MGRPG-05 起點，隨獨立私人 repo 一併待 Jessie 批。
 
 要批准例外：無。
+
+安全部署查證（官方 4.7.2 Web wasm 對 Cloudflare Pages 25 MiB 上限、免費私人 repo 密鑰掃描替代、GitHub App 單一 repo 授權）見 [MGRPG-04-安全部署查證.md](./MGRPG-04-安全部署查證.md)。該文建議項待 Jessie 批；本輪只做研究，未改任何設定。
