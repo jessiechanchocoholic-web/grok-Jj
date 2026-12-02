@@ -1,7 +1,7 @@
 # QA 報告：mark-gospel-rpg PR #2（M3 正式像素美術）——首審 f2dbf4c＋重審 e087c75
 
 - 任務：MGRPG-07（QA Bot 驗收；M3 美術延伸）
-- **最終判定（重審 e087c75）：PASS（有條件），冇阻擋問題**——見文末「重審 e087c75」。R0／R0b 已獲 Jessie 親口批例外（2026-12-02 21:04 HKT；grok-Jj PR #26）。
+- **最終判定（重審 e087c75）：PASS（有條件），冇阻擋問題**——見文末「重審 e087c75」。R0／R0b 已獲 Jessie 親口批例外（2026-12-02 22:04 HKT；grok-Jj PR #26）。
 
 > 以下「總結」至「本地 SSOT」為首審 `f2dbf4c` 原文（保留作紀錄）。
 
@@ -14,7 +14,7 @@
 
 ## 總結（首審 f2dbf4c）
 
-**首審結論：FAIL（有條件）——只有一項規格阻擋（R0 美術來源），須 Jessie 親口批例外先可合併；其餘全部 PASS。**（其後 Jessie 已於 2026-12-02 21:04 HKT 批例外，見重審。）
+**首審結論：FAIL（有條件）——只有一項規格阻擋（R0 美術來源），須 Jessie 親口批例外先可合併；其餘全部 PASS。**（其後 Jessie 已於 2026-12-02 22:04 HKT 批例外，見重審。）
 
 | # | 規則 | 結果 |
 |---|------|------|
@@ -236,7 +236,7 @@ Godot 4.7.2 headless：Scripts 13、Tests 86、Passing 86、Asserts 1474，`gut_
 
 ## R0／R0b 已批例外 — PASS
 
-**規則（更新）**：Jessie 親口批，2026-12-02 22:04（Asia/Tokyo）＝ **21:04 HKT**，由專案經理 Bot 轉達：（a）地圖同介面可用 AI 像素美術，作為「角色 AI／地圖介面 CC0」規則嘅例外；（b）AI 生成工具指定為 **Grok Imagine**。
+**規則（更新）**：Jessie 親口批，2026-12-02 22:04 HKT，由專案經理 Bot 轉達：（a）地圖同介面可用 AI 像素美術，作為「角色 AI／地圖介面 CC0」規則嘅例外；（b）AI 生成工具指定為 **Grok Imagine**。
 
 **SSOT 證據**：grok-Jj PR #26（https://github.com/jessiechanchocoholic-web/grok-Jj/pull/26 ，head `a9effdb`，OPEN、未 merge，mergeable clean）。佢喺 `docs/ssot/DECISIONS.md` 加兩行（22:04 美術例外；22:18 外連例外），同埋改 ART-SPEC 頂部、§10、§10.1 表、§10.2、§10.3。我已讀晒個 diff，內容同上面規則一致。
 
@@ -257,7 +257,7 @@ Godot 4.7.2 headless：Scripts 13、Tests 86、Passing 86、Asserts 1474，`gut_
 ## R6 片尾／關於署名同外連 — PASS
 
 **規則**：
-- DECISIONS（PR #26）22:18 Tokyo＝**21:18 HKT** 外連例外：只有「聖經故事插圖動畫工作室」可以連去 `https://bible.storygenerator.work/`。要開新分頁、noopener，URL 寫死喺常數；其餘網址仍然係純文字。
+- DECISIONS（PR #26）22:18 HKT 外連例外：只有「聖經故事插圖動畫工作室」可以連去 `https://bible.storygenerator.work/`。要開新分頁、noopener，URL 寫死喺常數；其餘網址仍然係純文字。
 - DECISIONS 第 11 行：要保留「AI 生成」。
 
 **逐字核對**：`scripts/ui/ui_kit.gd` 第 170–173 行：
@@ -283,7 +283,7 @@ Godot 4.7.2 headless：Scripts 13、Tests 86、Passing 86、Asserts 1474，`gut_
 - `about.gd` 入面其餘網址都係 `Label` 純文字。
 - GUT 斷言：`_count_url_links(sc) == 1`（關於畫面只有一個可點外連）、`test_studio_link_target_is_constant_only`、OFL 係 `Label` 而唔係 `RichTextLabel`。
 
-**同 PR #1 嘅分別（明確交代）**：PR #1 嘅關於畫面已經移除晒所有對外連結。今次係**唯一一個**新增可點外連，有 Jessie 22:18 Tokyo（21:18 HKT）批准，記錄喺 PR #26。
+**同 PR #1 嘅分別（明確交代）**：PR #1 嘅關於畫面已經移除晒所有對外連結。今次係**唯一一個**新增可點外連，有 Jessie 22:18 HKT 批准，記錄喺 PR #26。
 
 **匯出掃描**：
 - `tools/scan_export.sh` 嘅 `ALLOWED_PREFIXES` 加咗 `https://bible.storygenerator.work/`，`docs/ci/EXPORT-SCAN.md` 有記錄呢個例外。
