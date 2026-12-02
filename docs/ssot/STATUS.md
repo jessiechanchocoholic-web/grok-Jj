@@ -25,3 +25,4 @@
 | HW-UX-02 | 功課 App 答案格改香港小學學生列式格式 | 開發 Bot／QA Bot | 完成 | 2026-10-29 | QA live PASS（面積＋購物真題；deployment 據 QA：`595058f7`）。SSOT PR #6 已合 `main`（`770f484`）；其後搬去 Workers（PLATFORM-MOVE-1108）。canonical `/workspace/homework-app/Homework_ans.html`。 |
 | PLATFORM-MOVE-1108 | 功課 App＋教理講授資料搜尋器搬去 Cloudflare Workers（`jessiechan.workers.dev`）＋Poe API | Jj | 完成 | 2026-11-08 | 詳見 `docs/HOSTING.md`；`homework-ans` PR #1、#2 已合；`catechesis-reference-search` PR #1、#2。 |
 | POE-RENEW-2027 | 決定 AI 來源（Poe 年費 2027-03-08 到期） | Jessie | 待辦 | 2026-11-08 | 到期前決定續 Poe 或轉其他來源 |
+| MGRPG-M2-SEC | 馬爾谷福音 RPG：M2 原型（私人 repo `mark-gospel-rpg` PR #1，head `fd57314`）安全審查 | 安全 Bot | 完成 | 2026-12-02 | 結論：**有條件通過**（高 0／中 0／低 6）。無密鑰外洩、無網絡請求、GUT 同上游 v9.7.1 逐檔相同、CI 草稿權限最少且只 build。公開發佈前要補字型署名同改 `.gitleaks.toml` allowlist，啟用 CI 前要 pin SHA／寫死 hash。見 `projects/09-馬爾谷福音RPG/docs/SECURITY_REVIEW_MGRPG-M2-PR1.md`。PR #1 merge 要 Jessie 親口批。 |
