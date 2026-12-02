@@ -371,5 +371,5 @@ Godot 4.7.2 headless：Scripts 13、Tests 86、Passing 86、Asserts 1474，`gut_
 ## SSOT
 
 - grok-Jj branch：`docs/MGRPG-07-qa-m3-pr2-20261202`
-- 報告 commit：（見下一個 commit 補上）
+- 報告 commit：`45b943e14f1eaaad5c3a5a5504490adf942e1ac7`（本行由後一個 commit 補上 SHA）
 - 檔案：`projects/09-馬爾谷福音RPG/docs/QA_REPORT_MGRPG-07-M3-PR2.md`；`docs/ssot/STATUS.md`（MGRPG-07 行）；`docs/ssot/HANDOFFS.md`
