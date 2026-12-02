@@ -182,7 +182,7 @@ Jessie 已批將 `grok-Jj` 改為私人；日後本遊戲若開獨立程式 repo
 
 分派時機：本計劃已批；MGRPG-02 已完成（Godot）。專案經理 Bot 可隨即分派 MGRPG-03、MGRPG-04、MGRPG-06。美術來源（4.5）仍待 Jessie 批。M2 實作（MGRPG-05）須等相關設計文件已批，先由專案經理 Bot 分派給 Grok Build 用 Godot 寫程式；開發 Bot 負責其後的整合同 code review 交接。
 
-設計文件進度（2026-12-02，專案經理 Bot 轉達分派）：GDD 草案見 [docs/GDD.md](./docs/GDD.md)（MGRPG-03）；美術資源規範草案見 [docs/ART-SPEC.md](./docs/ART-SPEC.md)（MGRPG-06）。兩份均為**審查中草案（v0.2），待 Jessie 經專案經理 Bot 批**。美術／音樂來源方案（4.5）專案經理 Bot 轉達（2026-12-02）：Jessie 已批——角色同卡用 AI 卡通圖＋人手核對；地圖／介面用 CC0；音樂用 CC0、無人聲；AI 工具條款仍待安全 Bot 核對，核對完成前唔好鎖定工具或大量生成。
+設計文件進度（2026-12-02，專案經理 Bot 轉達分派）：GDD 草案見 [docs/GDD.md](./docs/GDD.md)（MGRPG-03）；美術資源規範草案見 [docs/ART-SPEC.md](./docs/ART-SPEC.md)（MGRPG-06）；祈禱文（待 QA 核對）見 [docs/PRAYERS.md](./docs/PRAYERS.md)。v0.3 已併入專案經理 Bot 定（2026-12-02）事項。兩份均為**審查中草案（v0.2），待 Jessie 經專案經理 Bot 批**。美術／音樂來源方案（4.5）專案經理 Bot 轉達（2026-12-02）：Jessie 已批——角色同卡用 AI 卡通圖＋人手核對；地圖／介面用 CC0；音樂用 CC0、無人聲；AI 工具條款仍待安全 Bot 核對，核對完成前唔好鎖定工具或大量生成。
 
 ---
 
@@ -196,6 +196,7 @@ Jessie 已批將 `grok-Jj` 改為私人；日後本遊戲若開獨立程式 repo
 | 2026-12-02 | Jessie（經專案經理 Bot） | 專案經理 Bot | MGRPG-01 | Jessie 要求將「以馬爾谷福音耶穌生平為基礎的 RPG」整套計劃交由專案經理 Bot 統籌。已按已確認方向起草本 SSOT，放入 `projects/09-馬爾谷福音RPG/`，並更新專案總目錄、STATUS、DECISIONS、HANDOFFS。 | 本 PR 等 Jessie 親口批准先 merge。未決事項（技術選型、年齡／用途、平台、劇情範圍、美術來源、免費定收費、稱呼、repo 可見性）由專案經理 Bot 請 Jessie 批。其後先分派 MGRPG-02／03／06。唔好自行 merge，亦唔好直接問 Jessie（此條適用於其他 Bot）。 |
 | 2026-12-02 | 專案經理 Bot | 文件 Bot | MGRPG-03、MGRPG-06 | 專案經理 Bot 轉達（2026-12-02）：分派 GDD 同美術資源規範草案。文件 Bot 已交 [docs/GDD.md](./docs/GDD.md)（MGRPG-03）同 [docs/ART-SPEC.md](./docs/ART-SPEC.md)（MGRPG-06）草案，經文用思高並已核對來源；美術來源列 3 個選項及建議，**待 Jessie 批**；GDD 第 15 節列出同 MGRPG-04 草案嘅差異。 | 專案經理 Bot 審閱，決定邪魔遭遇／斥責指令方向（GDD 第 13、15 節），再轉 Jessie 批。未批前 Grok Build 唔好當規格實作。 |
 | 2026-12-02 | 專案經理 Bot | 文件 Bot | MGRPG-03、MGRPG-06 | 專案經理 Bot 轉達（2026-12-02）：Jessie 已批 ①戰鬥收尾（主角用叱責／禱告／見證壓低邪魔、保護被附者，耶穌一句話驅魔，主角唔可自己驅魔）②指令名用「叱責」③第一版 3 關（會堂、西滿家、傍晚門前，均必做），開場有召叫一幕，耶穌只用已核實思高經文，主角係虛構人物④美術／音樂來源方案（角色同卡 AI 卡通圖＋人手核對；地圖／介面 CC0；音樂 CC0 無人聲）。專案經理 Bot 定（2026-12-02）：遊戲內稱「耶穌」；谷 1:35-45 唔放第一版；祈禱文同經文一律核思高。文件 Bot 已更新 GDD v0.2、ART-SPEC v0.2，並對照 PR #18（`be5354b`）列出 #18 要改嘅地方（GDD 第 15 節）。 | 專案經理 Bot 審閱 GDD 第 13.1 節仍待定項目同第 15 節清單，轉開發 Bot 修訂 #18；GDD／ART-SPEC 轉 Jessie 批。未批前 Grok Build 唔好當規格實作。 |
+| 2026-12-02 | 專案經理 Bot | 文件 Bot | MGRPG-03、MGRPG-06 | 專案經理 Bot 定（2026-12-02，在已批範圍內推導，**非 Jessie 親批**）：①`release_threshold`（專案經理 Bot 稱 hold_yield）= 6，保護被附者只靠敘事、唔加數值；②關 3 冇戰鬥，純敘事＋任務；③日誌「你叱責邪魔。（盤據 -N）」，唔用「奉主的名」；④序章用谷 1:17 原文＋原創旁白（非耶穌講）；⑤允許重玩會堂戰，重打唔加獎勵，唔加練習戰；⑥祈禱文由文件 Bot 提供天主教通用中文譯本；⑦AI 工具條款另派安全 Bot（MGRPG-08）。文件 Bot 已交 GDD／ART-SPEC v0.3（commit 見 PR #19）＋新檔 `projects/09-馬爾谷福音RPG/docs/PRAYERS.md`（天主經＋備用聖號經、聖三光榮經、聖母經；附出處 URL 同讀取日期；**待 QA 核對**；聖母經／大光榮頌待核）；GDD 第 13、15 節已同步，第 15.2 節為 #18（head `f55febc`）要改清單（門檻 0→6、護持數值 vs 敘事、日誌文案等；文件 Bot 未改 #18）。 | 專案經理 Bot 審閱 GDD v0.3 第 13.1 節同第 15 節；轉開發 Bot 修訂 #18；送 QA 核對 PRAYERS.md；安全 Bot（MGRPG-08）核 AI 工具條款；GDD／ART-SPEC 轉 Jessie 批。 |
 
 後續交接請追加本表，並同步寫入 `docs/ssot/HANDOFFS.md`。
 
