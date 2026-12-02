@@ -4,6 +4,11 @@ Jessie 審批狀態：待審批 / 已批准 / 已否決
 
 | 日期 | 決定 | 提出者 | Jessie 審批狀態 | 理由 |
 |---|---|---|---|---|
+| 2026-12-02 | 馬爾谷福音 RPG 片尾必須標示「AI 生成」；接受 AI 圖可能冇版權保護。 | 專案經理 Bot（轉達 Jessie 親口批，t353s1817） | 已批准 | 2026-12-02 Jessie 親口批。 |
+| 2026-12-02 | 遊戲程式 repo 用免費 GitHub 私人庫；唔設自動上線／唔設 CI 自動部署；每次發佈須 Jessie 親口批。託管意向用 Cloudflare 免費方案，整合等有可玩程式後先做。 | 專案經理 Bot（轉達 Jessie 親口批，t353s1817） | 已批准 | 2026-12-02 Jessie 親口批。 |
+| 2026-12-02 | Grok Build 只可用 Jessie 親手建立、只授權遊戲 repo `mark-gospel-rpg` 的 fine-grained personal access token（Repository permissions：Contents Read and write、Pull requests Read and write；Metadata 自動）。由 Jessie 親手建立／撤銷。 | 專案經理 Bot（轉達 Jessie 親口批，t353s1817） | 已批准 | 2026-12-02 Jessie 親口批。鎖匙唔好貼入任何聊天。 |
+| 2026-12-02 | `homework-ans`、`hk-revision-game`、`grok-Jj` 暫時保持公開（Jessie 豁免「一律私人」）。 | 專案經理 Bot（轉達 Jessie 親口批，t353s1817） | 已批准 | 2026-12-02 Jessie 親口批。因 GitHub Pages 等現況暫不改可見性。 |
+| 2026-12-02 | 開立私人遊戲程式 repo `jessiechanchocoholic-web/mark-gospel-rpg`（https://github.com/jessiechanchocoholic-web/mark-gospel-rpg），並以 Cloudflare 免費託管為發佈意向（唔自動上線）。 | 專案經理 Bot（轉達 Jessie 親口批，t353s1817） | 已批准 | 2026-12-02 Jessie 親口批。本輪只初始化 README、Godot .gitignore、LICENSES/ASSET-LIST.csv；未設 CI、未改 Cloudflare。 |
 | 2026-12-02 | MGRPG-08 安全審查建議（待 Jessie 經專案經理 Bot 批）：① 揀定 AI 圖工具＋帳戶類型，credits 標示 AI 生成並署名；② 接受 AI 圖可能冇版權保護；③ 遊戲 repo 保護方案（升級 GitHub Pro 或免費＋關閉自動部署、手動發佈）；④ Grok Build 同各 Bot 用獨立限定 token／帳戶；⑤ Grok Build 接入方式（fine-grained PAT 或 Cursor GitHub App）；⑥ grok-Jj／homework-ans／hk-revision-game 可見性。詳見專案 09 `docs/SECURITY_REVIEW_MGRPG-08.md` 第 6 節。 | 安全 Bot | 待審批 | 免費版私人 repo 無法技術強制「只有 Jessie 先 merge」；AI 圖條款同版權有不確定性；現有 3 個 repo 仍 public |
 | 2026-12-02 | 馬爾谷福音 RPG 安全部署查證（MGRPG-04，只讀）：官方 4.7.2 Web 預設 `.wasm` 超過 Cloudflare Pages／Workers Static Assets 單檔 25 MiB；免費私人 repo 無 GitHub Secret Protection，用戶級 push protection 只適用公開庫；GitHub App 可在個人帳戶用 Only select repositories 授權單一 repo。緩解與掃描建議見 `projects/09-馬爾谷福音RPG/docs/MGRPG-04-安全部署查證.md` 第 4 節。 | 開發 Bot（查證；專案經理 Bot 轉達安全 Bot PR #20 提問） | 待 Jessie 批 | 本輪未改任何設定、未安裝工具。 |
 | 2026-12-02 | 馬爾谷福音 RPG 戰鬥數值與介面預設（MGRPG-04）：安定 20、專注上限 5／進場 3、會堂盤據 24、`hold_yield` 6、擾亂 4、抗拒 2、叱責 base 4 及規格其餘加成／減傷／12 回合上限／逃離公式；介面用詞「心靈安定」「盤據」「專注」；`serve_care` 效率為原本步驟或等待時間的 80%；第一版不提供戰鬥中存檔（刷新視同撤退且不發獎勵）；設計解析度 1280×800；首次輕觸解鎖音訊。 | 專案經理 Bot 定（2026-12-02） | 專案經理 Bot 定，試玩後可調 | 由專案經理 Bot 在已批範圍內採用 PR #18 現有預設；試玩後可調。唔係 Jessie 親批。見規格第 19.2 節、交接第 10.2 節。 |

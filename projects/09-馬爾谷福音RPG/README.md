@@ -5,8 +5,8 @@
 - **統籌**：專案經理 Bot（Jessie 於 2026-12-02 交由專案經理 Bot 負責整套計劃）
 - **角色分工（2026-12-02 Jessie 親口批）**：設計文件（GDD、戰鬥規格、美術規範）同 QA／安全審核由 grok-Jj 團隊 Bot 負責；Grok Build 只負責寫遊戲程式，按 repo 內已批設計文件實作。詳見第 3.1 節。
 - **編號**：`main` 現有專案為 01–07。未合併的 [PR #10](https://github.com/jessiechanchocoholic-web/grok-Jj/pull/10) 已預留 08 給「教理講授資料搜尋器」，故本專案用 09，避免撞號。
-- **遊戲程式 repo**：尚未建立。日後若開獨立 repo，必須為私人 repo，並經 Jessie 親口批准。
-- **設計文件**：戰鬥系統規格（MGRPG-04）見 [docs/MGRPG-04-戰鬥系統規格.md](./docs/MGRPG-04-戰鬥系統規格.md)；Godot 實作交接見 [docs/MGRPG-04-Godot實作交接.md](./docs/MGRPG-04-Godot實作交接.md)。已對齊 [PR #19](https://github.com/jessiechanchocoholic-web/grok-Jj/pull/19) GDD v0.3（commit `5807a38`）。Jessie 已批戰鬥終結、指令「叱責」、第一版三關＋序章、美術／音樂來源。數值／介面／服事效率／戰中不存檔／1280×800／首次輕觸解鎖音訊為「專案經理 Bot 定，試玩後可調」。Godot 版本、GDScript、Compatibility、Web 單執行緒、Cloudflare Pages、獨立私人遊戲 repo、GUT／CI 仍待 Jessie 批。GDD／美術規範／PRAYERS.md 由文件 Bot 於 PR #19 提交，本分支不修改該等檔案。
+- **遊戲程式 repo**：已開私人 repo [`jessiechanchocoholic-web/mark-gospel-rpg`](https://github.com/jessiechanchocoholic-web/mark-gospel-rpg)（2026-12-02 Jessie 親口批）。只可開 PR，唔可自行 merge；每次發佈須 Jessie 親批。設計文件仍以本資料夾為準。
+- **設計文件**：戰鬥系統規格（MGRPG-04）見 [docs/MGRPG-04-戰鬥系統規格.md](./docs/MGRPG-04-戰鬥系統規格.md)；Godot 實作交接見 [docs/MGRPG-04-Godot實作交接.md](./docs/MGRPG-04-Godot實作交接.md)。已對齊 [PR #19](https://github.com/jessiechanchocoholic-web/grok-Jj/pull/19) GDD v0.3（commit `5807a38`）。Jessie 已批戰鬥終結、指令「叱責」、第一版三關＋序章、美術／音樂來源。數值／介面／服事效率／戰中不存檔／1280×800／首次輕觸解鎖音訊為「專案經理 Bot 定，試玩後可調」。獨立私人遊戲 repo 已開（見上行）。Godot 版本、GDScript、Compatibility、Web 單執行緒、GUT／CI 仍待 Jessie 批。Cloudflare 免費託管已批為發佈意向，但唔自動上線，整合等有可玩程式後先做。GDD／美術規範／PRAYERS.md 由文件 Bot 於 PR #19 提交，本分支不修改該等檔案。
 
 ---
 
@@ -125,6 +125,8 @@
 Jessie 已批將 `grok-Jj` 改為私人；日後本遊戲若開獨立程式 repo，一開始就設為私人。
 
 執行注意：本 repo 目前為 public，並以 GitHub Pages 提供掃描器等上線網址（例如 `https://jessiechanchocoholic-web.github.io/grok-Jj/scanner/`）。查核結果（2026-12-02）：帳戶方案 API 未回傳付費計劃（`plan` 欄缺席、Marketplace 購買為空）；現有私人 repo 均無 Pages；免費個人帳戶私人 repo 一般唔支援 GitHub Pages。**若轉私人會令 Pages 失效，暫不執行改可見性**，由專案經理 Bot 向 Jessie 覆核後再做。本 PR 本身不改 repo 可見性。
+**2026-12-02 更新（Jessie 親口批，t353s1817）**：遊戲程式 repo [`mark-gospel-rpg`](https://github.com/jessiechanchocoholic-web/mark-gospel-rpg) 已開並設為私人。`homework-ans`、`hk-revision-game`、`grok-Jj` 暫時保持公開（Jessie 豁免）。託管意向為 Cloudflare 免費方案，但唔設自動上線；每次發佈須 Jessie 親批。
+
 
 ---
 
