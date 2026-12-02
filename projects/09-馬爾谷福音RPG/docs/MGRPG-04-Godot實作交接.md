@@ -1,13 +1,13 @@
 # MGRPG-04 Godot 實作交接（技術結構建議）
 
-- **狀態**：建議，待批（本 PR；未批前唔好當已定規格開工寫遊戲程式）
+- **狀態**：部分已批、部分建議待批（本 PR。戰鬥終結、指令「叱責」、三關＋序章、美術／音樂來源已批。引擎版本釘選、託管、測試框架等仍待批。未完成批核前，Grok Build 唔好當全部定稿開工。）
 - **任務 ID**：MGRPG-04（配合戰鬥系統規格）
 - **最後更新**：2026-12-02
 - **致**：Grok Build（寫程式）／開發 Bot（其後整合與 code review）／QA Bot
 - **必讀規格**：[MGRPG-04-戰鬥系統規格.md](./MGRPG-04-戰鬥系統規格.md)
 - **專案計劃**：[../README.md](../README.md)
 
-本文件全部技術選項（精確版本號、託管位置、測試框架、資料夾是否獨立 repo）均標 **建議，待批**。已批項只有：引擎用 Godot、第一版網頁、iPad Safari 用得、免費、遊戲程式 repo 必須私人並須 Jessie 親口批准先開。
+本文件技術選項（精確版本號、託管位置、測試框架、資料夾是否獨立 repo）仍標 **建議，待批**。下列已批，唔好重問：引擎用 Godot；第一版網頁、iPad Safari、免費；遊戲程式 repo 必須私人並須 Jessie 親口批准先開；驅魔由耶穌一句話完成（玩家永不自行驅魔）；指令顯示名「叱責」；第一版為序章＋會堂驅魔＋西滿家＋傍晚門前，不納入谷 1:35-45；**角色為 AI 卡通**（人手核對鐵規）；**地圖與 UI 用 CC0**；**音樂為 CC0、無人聲**。
 
 Grok Build 請等 Jessie 批核本規格與 GDD、並經專案經理 Bot 分派 MGRPG-05 後先寫程式。產出須經 QA Bot／安全 Bot 審核，未經 Jessie 批准唔好 merge、唔好公開部署。
 
@@ -83,6 +83,7 @@ scenes/
     CommandBar.tscn
     SpiritView.tscn
     StatusPips.tscn
+    JesusWord.tscn               # 不可操作；谷 1:25-26
     NarrativeFinale.tscn
   world/                           # MGRPG-05 地圖；此處僅預留
   ui/
@@ -114,8 +115,16 @@ tests/
     test_encounter_gate.gd
     test_rewards.gd
     test_walkthrough_synagogue.gd
-assets/                            # 未批美術來源前只用幾何佔位，並在 README 標明
-  placeholders/
+    test_jesus_word.gd
+assets/
+  characters/                      # 已批：AI 卡通角色，須人手核對鐵規（苦像、唔出真人樣）
+  map/                             # 已批：CC0 地圖瓦片
+  ui/                              # 已批：CC0 介面
+  audio/
+    music/                         # 已批：CC0、無人聲
+    sfx/
+  placeholders/                    # 素材未到位前可用幾何佔位，並標明
+LICENSES/                          # 保存 CC0 授權檔與 AI 工具條款截圖
 export/                            # 本機／CI 產物，gitignore
 .github/workflows/
   web-ci.yml
@@ -125,16 +134,33 @@ export/                            # 本機／CI 產物，gitignore
 
 ---
 
+## 4.1 美術與音樂資產（2026-12-02 Jessie 已批）
+
+此條已從「建議待批」移出。細節與核對清單仍見 PR #19 `ART-SPEC.md`（本分支不改該檔；請文件 Bot 補記已批來源）。
+
+| 類型 | 已批來源 | 實作注意 |
+|---|---|---|
+| 角色（主角、耶穌、居民、附邪魔的人等） | **AI 卡通**，再人手核對鐵規 | 絕對唔出真人樣或寫實真人；耶穌形象須尊重；十字架必有苦像 |
+| 地圖瓦片、場景道具 | **只限 CC0** | 每包保存授權檔於 `LICENSES/`；避免 CC-BY-SA／GPL |
+| UI | **只限 CC0** | 同上；觸控按鈕約 48×48 CSS 像素 |
+| 音樂 | **CC0，無人聲** | 唔用有歌詞／人聲哼唱的曲子；音效同樣避免尖叫與恐怖聲 |
+
+未有正式素材前可用幾何佔位，但目錄與授權策略必須按上表，唔好改用未批來源。
+
+---
+
+---
+
 ## 5. 戰鬥模組 API（建議）
 
-全部 class_name 與訊號用英文。以下為最低限度介面，實作可加輔助方法，但**不可**加 XP、耶穌數值、或對 `person` 開戰的捷徑。
+全部 class_name 與訊號用英文。以下為最低限度介面，實作可加輔助方法，但**不可**加 XP、耶穌數值、對 `person` 開戰、或任何「玩家完成驅魔」的捷徑。`CommandId.REBUKE` 的介面顯示名必須是「叱責」。
 
 ### 5.1 型別（`battle_types.gd`）
 
 ```
 enum ActorKind { PERSON, UNCLEAN_SPIRIT, NARRATIVE_ONLY }
 enum CommandId { REBUKE, PRAY, WITNESS, STAND, FLEE }
-enum BattlePhase { START, PLAYER_TURN, RESOLVE_PLAYER, ENEMY_TURN, ROUND_END, VICTORY, RETREAT_NEED_PRAY, RETREAT_FLEE, RETREAT_TIMEOUT }
+enum BattlePhase { START, PLAYER_TURN, RESOLVE_PLAYER, ENEMY_TURN, ROUND_END, JESUS_WORD, VICTORY, RETREAT_NEED_PRAY, RETREAT_FLEE, RETREAT_TIMEOUT }
 enum BattleResult { VICTORY, RETREAT_NEED_PRAY, RETREAT_FLEE, RETREAT_TIMEOUT }
 
 class_name StatusInstance
@@ -148,8 +174,9 @@ class_name StatusInstance
 ```
 func can_start_battle(target) -> bool
 func start_battle(target, encounter_data, player_progress) -> BattleSession
-# 若 target.actor_kind != UNCLEAN_SPIRIT：唔建立 session，回傳錯誤
-# 建議用 Result 型或回傳 { "ok": false, "error": "BATTLE_FORBIDDEN_TARGET" }
+# 若 target.actor_kind != UNCLEAN_SPIRIT：唔建立 session，回傳 "BATTLE_FORBIDDEN_TARGET"
+# 若 encounter.jesus_completes_exorcism != true：回傳 "BATTLE_INVALID_ENCOUNTER"
+# 序章、西滿家、傍晚門前唔應呼叫本函式
 ```
 
 ### 5.3 `BattleSession`
@@ -160,7 +187,8 @@ func start_battle(target, encounter_data, player_progress) -> BattleSession
 signal phase_changed(phase)
 signal command_resolved(command_id, log_text, delta_snapshot)
 signal enemy_acted(log_text, delta_snapshot)
-signal battle_ended(result)          # 只發一次
+signal jesus_word_started(scripture_ref)  # 例如 谷 1:25-26；玩家不可操作
+signal battle_ended(result)          # 只發一次；Victory 必須已完成 JesusWord
 signal input_locked_changed(locked)
 
 func get_phase() -> BattlePhase
@@ -169,7 +197,7 @@ func submit_command(command_id) -> Dictionary   # 非法時 { "ok": false, "erro
 func is_input_locked() -> bool
 ```
 
-`submit_command` 只在 `PLAYER_TURN` 且未鎖定時生效。Flee 的二次確認由 UI 做，session 只接收已確認的 `FLEE`。
+`submit_command` 只在 `PLAYER_TURN` 且未鎖定時生效。`JESUS_WORD`、`ENEMY_TURN` 必須鎖定。Flee 的二次確認由 UI 做，session 只接收已確認的 `FLEE`。達 `release_threshold` 之後，session 只能進入 `JESUS_WORD` 再 `VICTORY`，不准提供 `exorcise_by_player()` 或同等方法。
 
 ### 5.4 純函數（`battle_formulas.gd`）
 
@@ -181,9 +209,10 @@ func is_input_locked() -> bool
 SkillUnlockService.refresh(progress) -> PackedStringArray  # 新解鎖的 skill_id
 RewardService.apply_first_clear(progress, encounter_id, quest_id) -> Dictionary
 # 禁止 xp 欄位；重打不改變 follow_level
+# 奇蹟 ID 表述為見證耶穌驅魔，不是玩家驅魔
 ```
 
-耶穌敘事終局係 UI 場景，**唔係** session 內的戰鬥單位。
+`JesusWord` 係 UI 場景（經文一句話），**唔係** session 內的戰鬥單位，亦唔把驅離數值算成耶穌攻擊力。
 
 ---
 
@@ -197,10 +226,12 @@ RewardService.apply_first_clear(progress, encounter_id, quest_id) -> Dictionary
   "display_name": "會堂的邪魔",
   "scripture_ref": "谷 1:21-28",
   "hold_max": 24,
+  "release_threshold": 0,
   "turmoil": 4,
   "resist": 2,
   "pattern_id": "simple_cycle",
-  "jesus_narrative_finale": true
+  "jesus_completes_exorcism": true,
+  "jesus_word_ref": "谷 1:25-26"
 }
 ```
 
@@ -234,7 +265,7 @@ RewardService.apply_first_clear(progress, encounter_id, quest_id) -> Dictionary
 測試分層：
 
 1. **純函數**：每一條公式同邊界（規格第 17、18 節 AC-03 至 AC-07、AC-17、AC-19）。
-2. **狀態機**：`EncounterGate` 拒絕對人／耶穌開戰（AC-01、AC-15）；勝利跳過敵方回合（AC-09）；安定 0 撤退（AC-10）；12 回合逾時（AC-11）；非法指令 no-op。
+2. **狀態機**：`EncounterGate` 拒絕對人／耶穌開戰（AC-01、AC-15）；拒絕對序章／西滿家／傍晚門前開戰（AC-21）；`jesus_completes_exorcism` 不為 true 則拒絕（AC-22）；盤據達門檻進入 `JESUS_WORD` 後先可 `VICTORY`（AC-09），且無「玩家驅離」路徑；安定 0 撤退（AC-10）；12 回合逾時不播 JesusWord（AC-11）；非法指令 no-op。
 3. **逃離**：注入 RNG，分別鎖定成功與失敗（AC-08）。
 4. **獎勵／解鎖**：首次與重打（AC-12、AC-13、AC-14）；確認資料結構無 `xp`。
 5. **演練**：以規格第 16 節為藍本，逐步 assert（AC-20）。期望值按第 6 節狀態持續規則寫死在測試，唔好每次人手對表。
@@ -259,7 +290,7 @@ CI 必須跑 headless 測試；測試失敗則唔出 Web artifact。
 3. Headless 跑單元測試。
 4. 用同一版本 export template 做 **Web、單線程、Compatibility** 匯出。
 5. 上傳 artifact 供 QA 下載試玩；**唔自動發布到公開 URL**（發布屬 MGRPG-09，須 Jessie 批）。
-6. 簡單掃描 `data/**/*.json`：禁止鍵名 `xp`、`exp`、`hp`、`mp`。
+6. 簡單掃描 `data/**/*.json`：禁止鍵名 `xp`、`exp`、`hp`、`mp`、`exorcised_by_player`、`killed_by_player`。戰鬥遭遇必須 `jesus_completes_exorcism: true`。
 
 `grok-Jj` 本 PR 只交文件，不加 Actions。等遊戲 repo 獲批先寫 workflow。
 
@@ -270,16 +301,22 @@ CI 必須跑 headless 測試；測試失敗則唔出 Web artifact。
 1. 空專案（4.7.2、GDScript、Compatibility、觸控啟動畫面）。
 2. `battle_types` + `battle_formulas` + 單元測試（先全綠）。
 3. `BattleSession` 狀態機 + `EncounterGate` + 獎勵／解鎖。
-4. 最簡 UI（四指令、兩條敘述條、日誌），佔位圖。
-5. 會堂一場可玩循環 + 敘事終局佔位。
-6. Web 單線程匯出，iPad Safari 冒煙測試。
-7. 交開發 Bot code review，再交 QA／安全；唔自行 merge。
-
-美術來源（計劃 4.5）未批前只用佔位，並在畫面或 debug 標明。
+4. 最簡 UI（四指令顯示「叱責／禱告／呼求／見證／堅守／逃離」、兩條敘述條、日誌）；角色／地圖／UI 按已批來源，未到位則用佔位並標明。
+5. 會堂一場可玩循環：盤據達門檻 → 不可操作的 `JesusWord`（谷 1:25-26）→ 勝利文案歸於耶穌。
+6. 確認序章、西滿家、傍晚門前無 `start_battle`。
+7. Web 單線程匯出，iPad Safari 冒煙測試；音樂 CC0、無人聲，首次輕觸解鎖。
+8. 交開發 Bot code review，再交 QA／安全；唔自行 merge。
 
 ---
 
-## 10. 建議待批清單（集中）
+## 10. 已批與仍待批（集中）
+
+### 已批（唔好重問）
+
+- 驅魔終結與「叱責」用字、第一版三關＋序章、不納入谷 1:35-45（見戰鬥規格第 19.1 節）
+- 角色 AI 卡通；地圖與 UI 為 CC0；音樂 CC0、無人聲
+
+### 仍為建議，待批
 
 1. 釘用 Godot **4.7.2-stable**（唔用 4.8 RC），只用 GDScript + Compatibility。
 2. Web 匯出關閉執行緒（單線程），以遷就 iPad Safari 同 GitHub Pages 不能設 COOP／COEP。
@@ -288,4 +325,4 @@ CI 必須跑 headless 測試；測試失敗則唔出 Web artifact。
 5. 設計解析度 1280×800、首次輕觸解鎖音訊。
 6. 本 API 與資料夾結構作為 MGRPG-05 起點。
 
-要批准例外：無（上列係新技術建議，不是偏離已批鐵規）。
+要批准例外：無。
