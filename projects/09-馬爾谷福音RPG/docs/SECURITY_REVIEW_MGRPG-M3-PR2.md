@@ -3,7 +3,8 @@
 - **任務 ID**：MGRPG-M3（專案 09 馬爾谷福音 RPG）
 - **審查者**：安全 Bot ｜ **日期**：2026-12-02（HKT）｜ **狀態**：審查完成；同日 22:08 HKT 起補入 Grok Imagine 條款核對（只讀，冇 merge、冇改設定、冇 push main、冇改寫歷史、冇 force push）
 - **對象**：https://github.com/jessiechanchocoholic-web/mark-gospel-rpg/pull/2（分支 `feat/mgrpg-m3-art`，OPEN，可合併）
-- **審查 head SHA**：`f2dbf4cc9e802005d05fb101ca2016da879a0da0`。**已用 `gh pr view` 確認。** 之後如有新 commit，本審查失效，要重審。
+- **審查 head SHA（初審）**：`f2dbf4cc9e802005d05fb101ca2016da879a0da0`。
+- **重審 head SHA**：`e087c75de48f2fcab4d92fc436be28fc809a783d`（2026-12-02 22:44 HKT 用 `gh pr view` 確認；見 §9）。之後如有新 commit，本審查失效，要重審。
 - **base**：`main`＝`6b5e19031181169f1b9e36835da52246c61c30e9`（已核對）。
 - **PR #1**：已於 2026-12-02 20:10 HKT merge（`mergedAt` 11:10:28Z），merge commit 即而家嘅 `main`；內容 head `8817386`。PR #2 已 merge 過 `origin/main`（`1c56f0f`），所以 base 已包含 M2 原型。
 - **提問渠道**：必改項同歷史清理只經專案經理 Bot 向 Jessie 提出。**唔係法律意見。**
@@ -41,7 +42,7 @@ HEAD 工作樹已冇 `art-src/`；遊戲成品 PNG 已重新輸出，冇 C2PA／
 | C1 | `.github`／設定 | 資訊（通過） | repo 仍然冇 `.github/`。`.gitleaks.toml`、`export_presets.cfg` 相對 `main` 無改（排除仍係 `addons/gut/*, tests/*, tools/*, export/*, docs/*, data/scripture/*`）。`.gitignore` 只加咗 `art-src/`。 |
 | C2 | 遊戲碼出站 | 資訊（通過） | `scripts／scenes／data／project.godot`：**0** 個 `OS.shell_open`／`HTTPRequest`／`WebSocket`／`JavaScriptBridge`。 |
 | L1 | ASSET-LIST 對應 | 資訊（通過） | `assets/art` 51 張 PNG **全部列出**，SHA-256 前 16 位 **全部相符**。冇 Kenney。冇漏列遊戲美術檔。 |
-| L2 | AI 條款／署名 | **公開發佈前必改**（由低升） | 2026-12-02 已核對現行 SpaceXSI Consumer ToS（Last Updated Oct 27, 2026）同 Brand Guidelines（Feb 14, 2025）。條款統一管「Output」，冇單獨提 Grok Imagine。用戶保留 User Content 擁有權，但使用 Output 必須依品牌指引署名。遊戲而家只寫「AI 生成」，**未**寫「Created with Grok」。純 AI 輸出版權未必受保護（對應 MGRPG-08／已批決定）。詳見 §8。 |
+| L2 | AI 條款／署名 | **已修復（重審 e087c75）** | 片尾同「關於本遊戲」已清晰顯示「Created with Grok by 聖經故事插圖動畫工作室」，並分行保留「AI 生成」。詳見 §8、§9。純 AI 輸出版權未必受保護（對應 MGRPG-08）此點仍成立。 |
 | L3 | ASSET-LIST 用詞／路徑 | **低** | 來源欄寫箱內路徑 `/workspace/mgrpg/art-src-ai/`；介面框其實係腳本繪製，卻標「AI 生成（程式繪製）」。`docs/screenshots/m3` 未列入（遊戲截圖，可接受）。 |
 | A1 | 畫面鐵規抽睇 | 資訊 | 標題、序章、會堂、戰鬥、西滿家、傍晚門前、片尾，以及歷史角色表：皆像素卡通，**未見十字架**，**未見寫實／真人樣**。邪魔為抽象紫影。 |
 | H1 | git 歷史仍有 AI 原圖 | **中** | 見 §6。HEAD 已刪，但 `4ebd520`／`1c56f0f` 仍可取出約 4.1 MiB、14 張 JPEG。普通 merge 會寫入 `main` 歷史。 |
@@ -95,7 +96,7 @@ HEAD 工作樹已冇 `art-src/`；遊戲成品 PNG 已重新輸出，冇 C2PA／
 1. **（中，合併方式）** 用 **squash merge**，令 `main` 歷史**唔出現** `art-src/ai/*.jpg`。Jessie 已於 2026-12-02 22:04 HKT（經專案經理 Bot 轉達）批准 squash。普通 merge 仍會把原圖寫入預設分支歷史，唔好用。
 
 **公開發佈／把 git 歷史帶到公開地方之前：**
-1. **（公開前必改）** 片尾製作名單同「關於本遊戲」須以清晰可見方式顯示 **「Created with Grok」**（Brand Guidelines 指定用語；圖像用呢句，唔用「Written with Grok」）。可同時保留「AI 生成」披露（Consumer ToS 寫明可能需要）。而家只寫「AI 生成」**未符合**署名要求。
+1. **（公開前必改，重審 e087c75 已做）** 片尾同「關於本遊戲」已顯示 **「Created with Grok by 聖經故事插圖動畫工作室」**，並保留「AI 生成」披露。此項關閉。
 2. 公開成品 repo `mark-gospel-rpg-web` **只可放已批 export**，唔好把 `mark-gospel-rpg` 連歷史 mirror 過去。
 3. 若要把私人遊戲 repo 改公開，或任何會暴露完整 git 物件嘅動作：先做歷史清理（見 §6），**要 Jessie 親口批**。Jessie 已於 22:04 決定歷史清理暫時唔做（repo 仍 private 嘅前提下）。
 4. **建議（低）**：ASSET-LIST 去掉本機絕對路徑，介面框改標「程式繪製」。
@@ -293,3 +294,99 @@ HEAD 工作樹已冇 `art-src/`；遊戲成品 PNG 已重新輸出，冇 C2PA／
 3. **歷史清理暫時唔做**。
 
 本節條款核對支持喺 Consumer ToS 下使用 Grok Imagine 產出嘅像素美術，但公開發佈前必須補上「Created with Grok」。squash 與暫緩清歷史，同 §3、§6 建議一致（repo 仍 private）。**grok-Jj PR #25 同實際按掣合併，仍須 Jessie 親自批准／指示；本審查唔 merge。**
+
+## 9. 重審 `e087c75` 同 grok-Jj PR #26（2026-12-02）
+
+- **對象**：https://github.com/jessiechanchocoholic-web/mark-gospel-rpg/pull/2
+- **新 head（已用 `gh pr view` 確認）**：`e087c75de48f2fcab4d92fc436be28fc809a783d`（2026-12-02 13:42:34Z ＝ 22:42 HKT）。其上一筆 `b86b68f9900645f4a5a6f398a4a9ca9f22c4fdf4`（22:26 HKT）加入 Grok 署名同工作室外連；`e087c75` 主要修補晾衫架殘留像素。
+- **base**：仍為 `main`＝`6b5e19031181169f1b9e36835da52246c61c30e9`。PR 狀態 OPEN、MERGEABLE。
+- **Jessie 外連例外（專案經理 Bot 轉達，本節只核實實作，唔代替親口批）**：2026-12-02 22:18 HKT，署名「Created with Grok by 聖經故事插圖動畫工作室」入面，工作室名可連去 `https://bible.storygenerator.work/`。
+- **同時審查**：https://github.com/jessiechanchocoholic-web/grok-Jj/pull/26（head `a9effdbb72e85032c141aca4ee5726d36b927d62`）。**冇 merge、冇 approve。**
+
+**重審結論：仍為有條件通過。** 「Created with Grok」公開前必改項已在 head 關閉。新發現均為**低／資訊**（離開確認、掃描器前綴而非精確相等、`eval` 插值加固、文件絕對路徑、PR #26 文件滯後同與 PR #25 嘅 DECISIONS 衝突）。冇高、冇中（合併方式條件同初審：須 squash）。
+
+### 9.1 唯一外連（獨立核實）
+
+遊戲碼（`scripts/`、`scenes/`、`data/`、`project.godot`，唔計已排除嘅 `addons/gut`）入面，**唯一會真正出站嘅點**係 `scripts/ui/ui_kit.gd`：
+
+```
+const STUDIO_URL := "https://bible.storygenerator.work/"
+static func open_studio_site() -> void:
+    if OS.has_feature("web"):
+        JavaScriptBridge.eval("window.open('%s','_blank','noopener,noreferrer')" % STUDIO_URL)
+    else:
+        OS.shell_open(STUDIO_URL)
+```
+
+- URL **寫死常數**，完全等於 `https://bible.storygenerator.work/`（https、有結尾 `/`）。測試 `test_m3_art.gd`／`test_ui_qa.gd` 亦斷言此常數。
+- 觸發：`grok_credit_line()` 建立扁平按鈕，`link.pressed.connect(open_studio_site)`——**按下先開**。冇 `meta_clicked`、冇 `[url]` BBCode、冇由用戶輸入或資料檔拼接 URL。
+- 只用喺片尾（`explore_level.gd`）同「關於本遊戲」（`about.gd`）；只有工作室名稱可點，「Created with Grok by 」係普通 Label。
+- **Web**：實際寫法係 `JavaScriptBridge.eval("window.open('%s','_blank','noopener,noreferrer')" % STUDIO_URL)`。而家常數無引號、無 `%`、無換行，展開後即 `window.open('https://bible.storygenerator.work/','_blank','noopener,noreferrer')`，符合要求。**低**：用字串插值而非把同一常數寫死喺 JS 字面值；若日後改常數而夾入 `'`，會有 `eval` 注入風險。建議改為寫死字面值，或先斷言 `url == "https://bible.storygenerator.work/"` 再呼叫、並做 escape。
+- **非 Web 後備**：`OS.shell_open(STUDIO_URL)`，用系統預設瀏覽器開啟同一常數。同樣冇確認框。
+- **離開確認**：**冇**。對應先前 X4。Jessie 已批呢條外連例外，但面向兒童／青少年仍**建議（低）**喺開新分頁前加一句確認（例如「即將離開本遊戲，開啟工作室網站。是否繼續？」）。
+- 其他網址：`about.gd`／OFL 嘅 Adobe、`data/scripture/mark_1_sigao.json` 嘅來源 URL 仍係**純文字**（scripture 仍被 export 排除）。`addons/gut` 仍有 `shell_open(str(meta))`，唔入成品。
+
+### 9.2 `scan_export.sh`
+
+相對 `main` 只喺 `ALLOWED_PREFIXES` 加咗 `"https://bible.storygenerator.work/"`。比對方式仍係 `url.startswith(p)`（前綴），**唔係精確相等**。因有結尾 `/`，以下攻擊樣式**唔會**過關（已實測 exit 1）：
+
+| 注入 | 結果 |
+|---|---|
+| `https://evil.example/path` | exit 1 |
+| `https://bible.storygenerator.work.evil.com/` | exit 1 |
+| `http://bible.storygenerator.work/` | exit 1 |
+| `https://evil.bible.storygenerator.work/` | exit 1 |
+| 假密鑰 `AKIAIOSFODNN7EXAMPLE`、`github_pat_…` | exit 1 |
+| 正常匯出；只注入精確允許 URL | exit 0 |
+
+**低**：注入 `https://bible.storygenerator.work/extra` **exit 0**（被當成允許前綴）。建議對呢一條例外改為 `url == "https://bible.storygenerator.work/"`，官方／OFL 註解網址可繼續用前綴。
+
+官方 Godot 4.7.2 Web 匯出：`scan_export.sh` **exit 0**；單獨字型 0；22 個 `.gdc` 已解壓；允許清單見到工作室 URL；`.pck` 176 個檔，**冇** addons／tests／tools／docs／scripture／art-src。體積仍約 40 MiB。
+
+### 9.3 「Created with Grok」署名
+
+抽睇 `docs/screenshots/m3/09-credits.png`、`11-about.png`：片尾製作名單同關於頁均以 24px 清晰顯示「Created with Grok by 聖經故事插圖動畫工作室」（工作室名金色可點），上一行保留「AI 生成（像素風格）：…」。字句包含 Brand Guidelines 指定用語「Created with Grok」。未見 Grok／SpaceXSI logo，亦無「官方認可」之類暗示背書。可見介面唔寫「Grok Imagine」（工具名留喺 ASSET-LIST／文件）。**此前公開前必改項關閉。**
+
+### 9.4 ASSET-LIST 同絕對路徑
+
+`LICENSES/ASSET-LIST.csv`：**冇** `/workspace`、`/home`、`/Users`、`C:\`。介面框已標「程式繪製」；AI 圖工具欄填 Grok Imagine；新增 `icon_flee.png` 已列。
+
+全 repo（排除 `.import`、`.godot`、addons）仍有絕對路徑（**資訊**，唔喺 ASSET-LIST）：
+
+- `README.md`、`docs/ci/EXPORT-SCAN.md`：敘述箱內 `/workspace/mgrpg/art-src-ai/`
+- `tools/art/build_art.py`：預設 `MGRPG_ART_SRC`＝`/workspace/mgrpg/art-src-ai`（開發腳本）
+- `tools/qa/shot_m3.mjs`：輸出 `/workspace/mgrpg-shots/m3/`
+- `tools/scan_export.sh`：尋找 `/workspace/tools/gitleaks/gitleaks`（既有後備路徑）
+
+建議文件改為「repo 外工作目錄」，唔寫死箱路徑；唔阻擋合併。
+
+### 9.5 gitleaks、設定、新圖 metadata
+
+- gitleaks v8.30.1：`f2dbf4c..HEAD`（2 commits）、`origin/main..HEAD`（4）、`--all`（9）、工作目錄，全部 **no leaks found**。
+- 冇 `.github/`。`.gitleaks.toml` 相對 `main` **無改**（`useDefault = true`，冇 allowlist）。
+- `.gitignore` 仍只多咗 `art-src/`（相對 main）。`export_presets.cfg` 無改。
+- `assets/art` 52 張 PNG 同全部 m3 截圖：只有 IHDR／IDAT／IEND（或同等標準塊），PIL info 空，冇 tEXt／EXIF／C2PA。
+
+### 9.6 grok-Jj PR #26
+
+- URL：https://github.com/jessiechanchocoholic-web/grok-Jj/pull/26 ；head `a9effdbb72e85032c141aca4ee5726d36b927d62`；base `main`＝`f7fb179…`；只改 `docs/ssot/DECISIONS.md`（+2 行）同 `projects/09-馬爾谷福音RPG/docs/ART-SPEC.md`。
+- **準確處**：記錄 22:04 兩項美術例外（地圖／介面可用 AI 像素；工具 Grok Imagine）同 22:18 外連例外；只寫**一條** URL `https://bible.storygenerator.work/`；批准人 Jessie、經專案經理 Bot 轉達、時間同時區有寫；範圍限於片尾／關於署名入面嘅工作室名；要求 URL 寫死常數、其餘網址不可點。冇密鑰、帳戶或私人資料。
+- **不足（低／資訊）**：
+  - **未寫明「日後加例外要再經 Jessie 親口批」**（精神上「其餘網址仍不可點」已接近，建議補一句）。
+  - PR 描述同對應遊戲 head 仍寫 `b86b68f`，而 PR #2 而家係 `e087c75`（後者係像素修補，外連實作已在 `b86b68f` 引入，記錄本身未過時，但 SHA 滯後）。
+  - ART-SPEC 標頭「最後更新」只寫 22:04，但 10.2 已含 22:18 外連；第 12 節第 4 點仍寫「要批准例外：無」；v0.3 補充仍寫「未核實前唔指定生成工具」——同正文新例外矛盾，建議順手改正。
+  - Web 行為文件多寫 `noopener`，實作仲有 `noreferrer`（可補寫，唔係錯誤）。
+- **同 PR #25 嘅關係**：內容**無抵觸**（#25 記條款核對、squash、歷史清理暫緩、「Created with Grok」要求；#26 記美術來源例外同外連例外）。但兩邊都在 `DECISIONS.md` 表頂插入，**本地試合併確認有衝突**。合併時須人手保留三邊內容（22:18 外連、22:04 美術例外、#25 嘅 squash／條款行），唔好只揀一邊。本審查只評估，唔改 #26、唔 merge。
+
+### 9.7 squash 後 `main` 會唔會有 `4ebd520` AI 原圖（只評估，冇做）
+
+`e087c75` 樹**冇** `art-src/ai/`。核對 `4ebd520` 嘅 14 張 JPEG blob（約 4.1 MiB）**全部唔在** `e087c75` 樹，亦**唔在**而家嘅 `origin/main`。`art-src/.gdignore` 嘅空 blob（`e69de29…`）係 git 常見空檔，本來就喺 main，唔構成原圖洩漏。
+
+GitHub **squash merge** 會用 PR **最終樹**（即 head 樹）在 `main` 上新建一粒 commit，**唔會**把 `4ebd520` 納入 `main` 歷史，因而上述 JPEG blob **唔會**出現在 squash 後嘅 `main`。普通 merge 則會。分支 `feat/mgrpg-m3-art` 同 `refs/pull/2` 仍可取回原圖（同初審 §6）。Jessie 已批 squash、歷史清理暫緩。**本審查唔執行 merge。**
+
+### 9.8 重審後必改／建議
+
+- **合併 PR #2**：按已批，用 **squash**（Bot 唔好自行按掣）。
+- **建議（低）**：開工作室網站前加離開確認；`scan_export.sh` 對工作室 URL 改精確相等；`JavaScriptBridge.eval` 寫死字面值或先鎖死比對；README／EXPORT-SCAN 去掉箱內絕對路徑。
+- **PR #26**：建議補「日後加例外要再批」、更新遊戲 head SHA、清理 ART-SPEC 自相矛盾句；同 PR #25 一齊合入時人手解決 DECISIONS 衝突。
+
