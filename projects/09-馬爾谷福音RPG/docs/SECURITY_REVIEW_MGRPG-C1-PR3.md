@@ -6,6 +6,7 @@
 - **審查 head SHA**：`a73f0bb7286879bbd06f96fb1ca1ac0d64c8dfe7`（`gh pr view` 同本機 `git rev-parse` 一致，單一 commit）。之後如有新 commit，本審查失效，要重審。
 - **base**：`main`＝`0623ca0ba3efe9a9484cdeb048bf168f14bd32db`（M3 squash，`merge-base` 一致）。PR #2 已 merge。
 - **提問渠道**：所有問題、批准同報告只經專案經理 Bot。**唔係法律意見。**
+- **其後**：Jessie 2026-12-02 23:16 HKT 親口批。已 squash merge mark-gospel-rpg PR #3（merge `c3c9c344844dcd00be5f442915ba125a6b86e05f`，內容 head `a73f0bb7`）。本 SSOT PR #29 隨批准合併。
 
 ---
 
