@@ -268,7 +268,7 @@ RewardService.apply_first_clear(progress, encounter_id, quest_id) -> Dictionary
 2. **狀態機**：`EncounterGate` 拒絕對人／耶穌開戰（AC-01、AC-15）；拒絕對序章／西滿家／傍晚門前開戰（AC-21）；`jesus_completes_exorcism` 不為 true 則拒絕（AC-22）；`hold <= hold_yield` 且 `hold >= 1` 時進入 `JESUS_WORD`，播完後先可 `VICTORY`（AC-09）；全程不得出現 `hold == 0`（AC-24）；安定 0 撤退（AC-10）；12 回合未到壓低線則逾時、文案「還沒等到平靜」（AC-11）；非法指令 no-op。
 3. **逃離**：注入 RNG，分別鎖定成功與失敗（AC-08）。
 4. **獎勵／解鎖**：首次與重打（AC-12、AC-13、AC-14）；確認資料結構無 `xp`。
-5. **設計用數值演練**（唔係遊戲內練習戰）：以規格第 16 節為藍本，逐步 assert（AC-20）。第 7 回合叱責後盤據為 2（≤ 6），不進入敵方第 7 回合，經 `JesusWord` 才勝利。期望值寫死在測試。遊戲內唔設練習戰或獨立教學戰鬥。
+5. **設計用數值演練**（唔係遊戲內練習戰）：以規格第 16 節為藍本，逐步 assert（AC-20）。第 7 回合叱責後盤據為 4（≤ 6），不進入敵方第 7 回合，經 `JesusWord` 才勝利。期望值寫死在測試。遊戲內唔設練習戰或獨立教學戰鬥。
 6. **手動／裝置**（QA Bot，MGRPG-07）：iPad Safari 觸控、音訊解鎖、直橫向、戰鬥文案與鐵規（AC-18）。
 
 Headless 建議：
