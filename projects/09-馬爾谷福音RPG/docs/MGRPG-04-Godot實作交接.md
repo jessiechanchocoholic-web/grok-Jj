@@ -1,0 +1,291 @@
+# MGRPG-04 Godot 實作交接（技術結構建議）
+
+- **狀態**：建議，待批（本 PR；未批前唔好當已定規格開工寫遊戲程式）
+- **任務 ID**：MGRPG-04（配合戰鬥系統規格）
+- **最後更新**：2026-12-02
+- **致**：Grok Build（寫程式）／開發 Bot（其後整合與 code review）／QA Bot
+- **必讀規格**：[MGRPG-04-戰鬥系統規格.md](./MGRPG-04-戰鬥系統規格.md)
+- **專案計劃**：[../README.md](../README.md)
+
+本文件全部技術選項（精確版本號、託管位置、測試框架、資料夾是否獨立 repo）均標 **建議，待批**。已批項只有：引擎用 Godot、第一版網頁、iPad Safari 用得、免費、遊戲程式 repo 必須私人並須 Jessie 親口批准先開。
+
+Grok Build 請等 Jessie 批核本規格與 GDD、並經專案經理 Bot 分派 MGRPG-05 後先寫程式。產出須經 QA Bot／安全 Bot 審核，未經 Jessie 批准唔好 merge、唔好公開部署。
+
+---
+
+## 1. 引擎、語言、渲染（建議，待批）
+
+| 項目 | 建議 | 理由 |
+|---|---|---|
+| 版本 | **Godot 4.7.2-stable**（官方現時穩定版；查核日期 2026-12-02，來源：[godotengine.org](https://godotengine.org/)、[4.7.2-stable 發行頁](https://godotengine.org/download/archive/4.7.2-stable/)） | 4.8 當時只係 RC，唔建議用於要上 iPad Safari 的第一版 |
+| 發行頻道 | 只用 stable，釘死補丁號於 `project.godot`／README／CI 映像 | 避免各 Bot 本機版本不一致 |
+| 語言 | **只准 GDScript** | Godot 4 的 C# **不能**匯出到 Web（官方文件仍如此寫）。已批平台係網頁，故排除 C# 與 .NET 編輯器組建 |
+| 渲染 | 專案主渲染用 **Compatibility**（GL Compatibility／WebGL 2.0） | Web 只支援 Compatibility；Forward+／Mobile 不能在瀏覽器跑。請由專案建立時就用 Compatibility，以免編輯器預覽同網頁觀感分歧 |
+| 輸入 | 鍵鼠 + **觸控**（按鈕最小約 48×48 CSS 像素） | iPad Safari |
+| 音訊 | 網頁須喺**第一次點擊／輕觸**後先解鎖 AudioContext；開場加「輕觸開始」 | 瀏覽器自動播放限制 |
+| 解析度 | 設計解析度建議 **1280×800**（或 1180×820 對齊 iPad 橫向可用區），`stretch_mode = canvas_items`，`stretch_aspect = expand` | 覆蓋常見 iPad 橫／直向；戰鬥 UI 以橫向為主，直向要可捲動或自動重排，避免遮住指令鈕 |
+
+升級到 4.8 stable 或之後的維護版本，須另經專案經理 Bot 請 Jessie 批，唔好私下跟 RC。
+
+---
+
+## 2. Web 匯出設定（建議，待批）
+
+目標：Chrome／Firefox／**iPad Safari** 可玩。請以單線程匯出為預設。
+
+| 匯出選項 | 建議值 | 說明 |
+|---|---|---|
+| Platform | Web | 第一版只出網頁 |
+| Renderer | Compatibility | 見上 |
+| **Use Threads / 執行緒** | **關閉**（Godot 4.3 起單線程匯出為官方建議預設） | 多線程要 `SharedArrayBuffer`，並要求伺服器送 `Cross-Origin-Opener-Policy: same-origin` 與 `Cross-Origin-Embedder-Policy: require-corp`（跨來源隔離）。**GitHub Pages 不能自訂呢啲 header**。iPad Safari 對多線程 Web 匯出亦長期較易出問題 |
+| Variant | 用官方 export template，對應 4.7.2-stable | CI 下載同一版本 |
+| Export With Debug | 正式包關閉；另出一組 debug 包給 QA | |
+| Progressive Web App | 可選；唔可取代「關閉執行緒」。若日後改開執行緒，PWA service worker 只係 header 的權宜，iPad 仍建議先測單線程 | |
+| 自訂 HTML | 加入首次輕觸解鎖音訊、載入進度、觸控 `viewport`（`width=device-width`、禁止意外縮放或按需要允許）、無第三人廣告腳本 | 跨來源隔離亦禁止任意第三方腳本；單線程則較寬鬆，但仍保持頁面乾淨 |
+| 壓縮 | Gzip／Brotli 由託管端提供 | 減 iPad 首次載入 |
+
+已知限制（實作時要寫入 QA 計劃）：Safari 對 WebGL 2.0 有較多邊緣問題；QA 必須用實體或接近的 iPad Safari 測開場、戰鬥按鈕、音訊解鎖、背景／前景切換後恢復。
+
+---
+
+## 3. 託管建議（建議，待批）
+
+已批：第一版免費；重要部署須 Jessie 親口批准；`grok-Jj` 已批改私人，但執行前若會令現有 GitHub Pages（例如掃描器）失效則暫不改（見專案計劃 4.8）。遊戲程式 repo 尚未建立，須私人並經批准。
+
+| 方案 | 適配 | 建議 |
+|---|---|---|
+| **Cloudflare Pages**（或現有 Cloudflare 帳戶下的 Pages 專案） | 免費額度通常夠靜態 Godot 匯出；**可設自訂 header**（若日後真的要開執行緒）；同現有 `jessiechan.workers.dev` 帳戶方向一致 | **首選建議**。預設仍用單線程匯出，header 只作後備。正式網址、是否用自訂域，待批 |
+| GitHub Pages | 團隊已用來放闖關遊戲同掃描器；**不能設 COOP／COEP** | 只適合單線程匯出。若遊戲放在 `grok-Jj` 而 repo 改私人，免費帳戶 Pages 可能失效，故**唔建議**把遊戲綁死在本 repo 的 Pages |
+| 獨立私人 GitHub repo ＋ Cloudflare Pages 部署 | 符合「遊戲 repo 一開始就私人」 | 建議的最終形態；開 repo 本身要 Jessie 親口批 |
+| itch.io 等外站 | 單線程較易上 | 非必需；未批唔好對外公開發布 |
+
+CI 產出放 `export/web/`（或獨立 repo 的 `gh-pages`／Pages artifact），**唔好**把大型 export 二進位長期提交到 `grok-Jj` 的 `main`。
+
+未經 Jessie 親口批准，不得部署或公開發布（專案計劃 M4／MGRPG-09）。
+
+---
+
+## 4. 建議 repo 與資料夾結構（建議，待批）
+
+規格與 SSOT 繼續留在本 repo：`projects/09-馬爾谷福音RPG/`。
+
+遊戲程式建議日後放**獨立私人 repo**（名稱建議 `mark-gospel-rpg` 或 Jessie 另定，待批）。未開獨立 repo 之前，唔好在 `grok-Jj` 提交 Godot 專案檔（避免同掃描器 Pages、權限同歷史混在一齊）。
+
+建議結構：
+
+```
+project.godot
+README.md                          # 釘死 Godot 版本、匯出步驟、鐵規摘要
+export_presets.cfg
+scenes/
+  battle/
+    Battle.tscn
+    CommandBar.tscn
+    SpiritView.tscn
+    StatusPips.tscn
+    NarrativeFinale.tscn
+  world/                           # MGRPG-05 地圖；此處僅預留
+  ui/
+    TouchStart.tscn                # 首次輕觸解鎖音訊
+scripts/
+  battle/
+    battle_session.gd              # class_name BattleSession
+    battle_formulas.gd             # 純函數，唔依賴節點
+    battle_types.gd                # enum 與資料類
+    encounter_gate.gd              # class_name EncounterGate
+    command_resolver.gd
+    spirit_ai.gd
+  progression/
+    skill_unlock_service.gd
+    reward_service.gd
+  app/
+    audio_unlock.gd
+data/
+  spirits/                         # JSON 或 Godot Resource（.tres）
+    spirit_capernaum_synagogue.json
+  encounters/
+    encounter_synagogue_exorcism.json
+  skills/
+    unlocks.json
+tests/
+  battle/
+    test_formulas.gd
+    test_state_machine.gd
+    test_encounter_gate.gd
+    test_rewards.gd
+    test_walkthrough_synagogue.gd
+assets/                            # 未批美術來源前只用幾何佔位，並在 README 標明
+  placeholders/
+export/                            # 本機／CI 產物，gitignore
+.github/workflows/
+  web-ci.yml
+```
+
+資料格式建議第一版用 **JSON**（方便文件 Bot／開發 Bot 對照規格、亦方便純函數測試唔使啟動場景）。若團隊較熟 Resource，可用 `.tres` 但必須有同等 schema，並可被測試讀取。
+
+---
+
+## 5. 戰鬥模組 API（建議）
+
+全部 class_name 與訊號用英文。以下為最低限度介面，實作可加輔助方法，但**不可**加 XP、耶穌數值、或對 `person` 開戰的捷徑。
+
+### 5.1 型別（`battle_types.gd`）
+
+```
+enum ActorKind { PERSON, UNCLEAN_SPIRIT, NARRATIVE_ONLY }
+enum CommandId { REBUKE, PRAY, WITNESS, STAND, FLEE }
+enum BattlePhase { START, PLAYER_TURN, RESOLVE_PLAYER, ENEMY_TURN, ROUND_END, VICTORY, RETREAT_NEED_PRAY, RETREAT_FLEE, RETREAT_TIMEOUT }
+enum BattleResult { VICTORY, RETREAT_NEED_PRAY, RETREAT_FLEE, RETREAT_TIMEOUT }
+
+class_name StatusInstance
+    var id: String
+    var duration: int
+    var magnitude: int
+```
+
+### 5.2 `EncounterGate`
+
+```
+func can_start_battle(target) -> bool
+func start_battle(target, encounter_data, player_progress) -> BattleSession
+# 若 target.actor_kind != UNCLEAN_SPIRIT：唔建立 session，回傳錯誤
+# 建議用 Result 型或回傳 { "ok": false, "error": "BATTLE_FORBIDDEN_TARGET" }
+```
+
+### 5.3 `BattleSession`
+
+建構時注入：玩家長存進度的**副本**（戰中唔寫回跟隨程度）、遭遇資料、`RandomNumberGenerator`（可注入）。
+
+```
+signal phase_changed(phase)
+signal command_resolved(command_id, log_text, delta_snapshot)
+signal enemy_acted(log_text, delta_snapshot)
+signal battle_ended(result)          # 只發一次
+signal input_locked_changed(locked)
+
+func get_phase() -> BattlePhase
+func get_legal_commands() -> PackedInt32Array   # 例如專注不足則無 PRAY
+func submit_command(command_id) -> Dictionary   # 非法時 { "ok": false, "error": "COMMAND_ILLEGAL" }
+func is_input_locked() -> bool
+```
+
+`submit_command` 只在 `PLAYER_TURN` 且未鎖定時生效。Flee 的二次確認由 UI 做，session 只接收已確認的 `FLEE`。
+
+### 5.4 純函數（`battle_formulas.gd`）
+
+必須可在無場景、無 IO 下呼叫。包括：`rebuke_delta(...)`、`pray_effect(...)`、`witness_effect(...)`、`stand_effect(...)`、`flee_chance(focus)`、`incoming_turmoil(...)`。公式以規格第 8–9 節為準。
+
+### 5.5 進度（戰鬥結束後先寫）
+
+```
+SkillUnlockService.refresh(progress) -> PackedStringArray  # 新解鎖的 skill_id
+RewardService.apply_first_clear(progress, encounter_id, quest_id) -> Dictionary
+# 禁止 xp 欄位；重打不改變 follow_level
+```
+
+耶穌敘事終局係 UI 場景，**唔係** session 內的戰鬥單位。
+
+---
+
+## 6. 資料檔 schema（建議）
+
+`data/spirits/spirit_capernaum_synagogue.json` 示例：
+
+```json
+{
+  "id": "spirit_capernaum_synagogue",
+  "display_name": "會堂的邪魔",
+  "scripture_ref": "谷 1:21-28",
+  "hold_max": 24,
+  "turmoil": 4,
+  "resist": 2,
+  "pattern_id": "simple_cycle",
+  "jesus_narrative_finale": true
+}
+```
+
+`data/encounters/encounter_synagogue_exorcism.json` 示例：
+
+```json
+{
+  "id": "encounter_synagogue_exorcism",
+  "spirit_id": "spirit_capernaum_synagogue",
+  "quest_id": "quest_synagogue_exorcism",
+  "context_witness_ids": ["synagogue_teaching"],
+  "retry_allowed": true,
+  "first_clear": {
+    "follow_level_delta": 1,
+    "miracle_id": "exorcism_capernaum_synagogue",
+    "complete_quest": true
+  }
+}
+```
+
+`data/skills/unlocks.json` 按規格第 12 節列出條件（`min_follow_level`、`required_miracle_prefix`、`required_quest_ids`、`any_miracle` 等）。載入時須驗證：`display_name` 含「邪魔」當且僅當該檔是 spirit；不准出現 `xp`、`hp` 欄位（CI 可用簡單 JSON 檢查）。
+
+經文句子（若日後要顯示）另放 `data/scripture/`，未審批／未核對的句子唔好進正式包。章節引用可先寫。
+
+---
+
+## 7. 測試計劃（建議，待批）
+
+**框架建議：GUT**（Godot Unit Test）。理由：文件多、對 GDScript 純函數友善、可 headless。gdUnit4 亦可，但請擇一並在 README 寫明；**建議先用 GUT**，待批。
+
+測試分層：
+
+1. **純函數**：每一條公式同邊界（規格第 17、18 節 AC-03 至 AC-07、AC-17、AC-19）。
+2. **狀態機**：`EncounterGate` 拒絕對人／耶穌開戰（AC-01、AC-15）；勝利跳過敵方回合（AC-09）；安定 0 撤退（AC-10）；12 回合逾時（AC-11）；非法指令 no-op。
+3. **逃離**：注入 RNG，分別鎖定成功與失敗（AC-08）。
+4. **獎勵／解鎖**：首次與重打（AC-12、AC-13、AC-14）；確認資料結構無 `xp`。
+5. **演練**：以規格第 16 節為藍本，逐步 assert（AC-20）。期望值按第 6 節狀態持續規則寫死在測試，唔好每次人手對表。
+6. **手動／裝置**（QA Bot，MGRPG-07）：iPad Safari 觸控、音訊解鎖、直橫向、戰鬥文案與鐵規（AC-18）。
+
+Headless 建議：
+
+```
+godot --headless --path . -s addons/gut/gut_cmdln.gd -gexit
+```
+
+CI 必須跑 headless 測試；測試失敗則唔出 Web artifact。
+
+---
+
+## 8. CI 建議（建議，待批）
+
+用 GitHub Actions（遊戲私人 repo 內）：
+
+1. 以官方或社群維護的 Godot **4.7.2-stable** 映像（釘 SHA 或精確 tag）。
+2. Checkout、安裝 GUT（或把 addons 納入 repo，注意授權）。
+3. Headless 跑單元測試。
+4. 用同一版本 export template 做 **Web、單線程、Compatibility** 匯出。
+5. 上傳 artifact 供 QA 下載試玩；**唔自動發布到公開 URL**（發布屬 MGRPG-09，須 Jessie 批）。
+6. 簡單掃描 `data/**/*.json`：禁止鍵名 `xp`、`exp`、`hp`、`mp`。
+
+`grok-Jj` 本 PR 只交文件，不加 Actions。等遊戲 repo 獲批先寫 workflow。
+
+---
+
+## 9. 建議實作次序（MGRPG-05 獲派後）
+
+1. 空專案（4.7.2、GDScript、Compatibility、觸控啟動畫面）。
+2. `battle_types` + `battle_formulas` + 單元測試（先全綠）。
+3. `BattleSession` 狀態機 + `EncounterGate` + 獎勵／解鎖。
+4. 最簡 UI（四指令、兩條敘述條、日誌），佔位圖。
+5. 會堂一場可玩循環 + 敘事終局佔位。
+6. Web 單線程匯出，iPad Safari 冒煙測試。
+7. 交開發 Bot code review，再交 QA／安全；唔自行 merge。
+
+美術來源（計劃 4.5）未批前只用佔位，並在畫面或 debug 標明。
+
+---
+
+## 10. 建議待批清單（集中）
+
+1. 釘用 Godot **4.7.2-stable**（唔用 4.8 RC），只用 GDScript + Compatibility。
+2. Web 匯出關閉執行緒（單線程），以遷就 iPad Safari 同 GitHub Pages 不能設 COOP／COEP。
+3. 託管首選 **Cloudflare Pages**；遊戲程式用獨立私人 repo（名稱待定）；唔把 Godot 專案提交進 `grok-Jj`。
+4. 資料用 JSON；測試框架用 GUT；CI 用 GitHub Actions headless 測試＋匯出，但不自動公開發布。
+5. 設計解析度 1280×800、首次輕觸解鎖音訊。
+6. 本 API 與資料夾結構作為 MGRPG-05 起點。
+
+要批准例外：無（上列係新技術建議，不是偏離已批鐵規）。

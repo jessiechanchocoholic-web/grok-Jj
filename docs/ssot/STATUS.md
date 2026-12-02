@@ -7,7 +7,7 @@
 | MGRPG-01 | 馬爾谷福音 RPG：撰寫專案計劃 SSOT，放入 grok-Jj，以 PR 提交 | 文件 Bot（本輪由專案經理 Bot 代行起草） | 完成 | 2026-12-02 | 專案編號 09（避開未合併 PR #10 已預留嘅 08）。計劃見 `projects/09-馬爾谷福音RPG/README.md`。Jessie 已批角色分工，並於同日親口批 PR #17 merge、技術 Godot、對象主日學／青少年（每關 15–30 分鐘）、第一版只做谷 1 章／網頁／iPad Safari／免費、遊戲內稱「邪魔」、repo 改私人。美術來源仍待批。 |
 | MGRPG-02 | 馬爾谷福音 RPG：技術選型說明（RPG Maker MZ vs Godot） | 開發 Bot | 完成 | 2026-12-02 | 2026-12-02 Jessie 親口批用 Godot。比較表保留在專案 09 README 第 4.1 節作紀錄。 |
 | MGRPG-03 | 馬爾谷福音 RPG：撰寫遊戲設計文件（GDD） | 文件 Bot | 待辦 | 2026-12-02 | 依賴 MGRPG-01。已批：Godot、主日學／青少年每關 15–30 分鐘、只做谷 1 章、網頁／iPad Safari、免費、遊戲內稱「邪魔」。美術來源（4.5）仍待批，GDD 須註明。交專案經理 Bot，等 Jessie 批 GDD。 |
-| MGRPG-04 | 馬爾谷福音 RPG：撰寫戰鬥系統規格（四類指令、成長、對人幾乎不戰鬥） | 開發 Bot | 待辦 | 2026-12-02 | 依賴 MGRPG-03。技術已批為 Godot。戰鬥對象稱「邪魔」。耶穌唔做戰鬥數值角色。 |
+| MGRPG-04 | 馬爾谷福音 RPG：撰寫戰鬥系統規格（四類指令、成長、對人幾乎不戰鬥） | 開發 Bot | 審查中 | 2026-12-02 | 開發 Bot 已交規格草案（本 PR）：`projects/09-馬爾谷福音RPG/docs/MGRPG-04-戰鬥系統規格.md`、`docs/MGRPG-04-Godot實作交接.md`。待 Jessie 經專案經理 Bot 批。未批前唔好當規格實作。GDD（MGRPG-03）仍待辦，戰鬥文件自立並註明劇情鉤位供 GDD 採用。 |
 | MGRPG-05 | 馬爾谷福音 RPG：以 Godot 做第一張地圖（葛法翁）＋前 2–3 個任務可玩網頁原型（iPad Safari） | Grok Build（寫程式）／開發 Bot（整合／code review 交接） | 待辦 | 2026-12-02 | Grok Build 按已批設計文件寫程式；開發 Bot 負責整合同 code review 交接。產出必須經 QA Bot／安全 Bot 審核先可 merge。技術已批 Godot；範圍已批谷 1 章。依賴 MGRPG-04 及已批 GDD。美術來源仍待批，未批可用臨時佔位。未經專案經理 Bot 分派唔開工。 |
 | MGRPG-06 | 馬爾谷福音 RPG：美術資源規範與來源方案 | 文件 Bot | 待辦 | 2026-12-02 | 依賴 MGRPG-01；來源待 Jessie 批（4.5）。必須卡通／動畫風，十字架有苦像，唔出真人樣。 |
 | MGRPG-07 | 馬爾谷福音 RPG：QA 計劃並驗收 M2 原型 | QA Bot | 待辦 | 2026-12-02 | 依賴 MGRPG-04、MGRPG-05。只向專案經理 Bot 回報。 |

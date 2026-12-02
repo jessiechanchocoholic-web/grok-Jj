@@ -6,6 +6,7 @@
 - **角色分工（2026-12-02 Jessie 親口批）**：設計文件（GDD、戰鬥規格、美術規範）同 QA／安全審核由 grok-Jj 團隊 Bot 負責；Grok Build 只負責寫遊戲程式，按 repo 內已批設計文件實作。詳見第 3.1 節。
 - **編號**：`main` 現有專案為 01–07。未合併的 [PR #10](https://github.com/jessiechanchocoholic-web/grok-Jj/pull/10) 已預留 08 給「教理講授資料搜尋器」，故本專案用 09，避免撞號。
 - **遊戲程式 repo**：尚未建立。日後若開獨立 repo，必須為私人 repo，並經 Jessie 親口批准。
+- **設計文件**：戰鬥系統規格（MGRPG-04）草案見 [docs/MGRPG-04-戰鬥系統規格.md](./docs/MGRPG-04-戰鬥系統規格.md)；Godot 實作交接見 [docs/MGRPG-04-Godot實作交接.md](./docs/MGRPG-04-Godot實作交接.md)。均待 Jessie 批；未批前唔好當規格實作。
 
 ---
 
@@ -171,7 +172,7 @@ Jessie 已批將 `grok-Jj` 改為私人；日後本遊戲若開獨立程式 repo
 | MGRPG-01 | 撰寫本專案計劃 SSOT，放入 grok-Jj，以 PR 提交 | 文件 Bot（本輪由專案經理 Bot 代行起草） | 無 | 計劃已涵蓋目標、已確認方向、鐵規、已批／未決事項、里程碑、任務表、交接紀錄；Jessie 已批 PR #17 merge | 完成 |
 | MGRPG-02 | 技術選型說明（RPG Maker MZ vs Godot） | 開發 Bot | MGRPG-01 | 2026-12-02 Jessie 親口批用 Godot。比較表保留在本 README 第 4.1 節作紀錄 | 完成 |
 | MGRPG-03 | 撰寫遊戲設計文件（GDD）：主角、世界、循環、任務、耶穌出場、用語表、尊重規範 | 文件 Bot | MGRPG-01（對象、谷 1 章範圍、稱呼「邪魔」、Godot／網頁平台已批；4.5 美術來源仍待批，GDD 須註明） | GDD 與已確認方向及鐵規一致；經文用語跟思高；遊戲內稱「邪魔」；每關 15–30 分鐘；交專案經理 Bot，等 Jessie 批 | 待辦 |
-| MGRPG-04 | 撰寫戰鬥系統規格：四類指令效果、勝敗、成長解鎖、對人幾乎不戰鬥的規則 | 開發 Bot | MGRPG-03；技術已批為 Godot | 規格可直接開發與測試（Godot）；唔將耶穌設成戰鬥數值角色；戰鬥對象稱「邪魔」；交專案經理 Bot 轉 Jessie 批 | 待辦 |
+| MGRPG-04 | 撰寫戰鬥系統規格：四類指令效果、勝敗、成長解鎖、對人幾乎不戰鬥的規則 | 開發 Bot | MGRPG-03；技術已批為 Godot | 規格可直接開發與測試（Godot）；唔將耶穌設成戰鬥數值角色；戰鬥對象稱「邪魔」；交專案經理 Bot 轉 Jessie 批 | 審查中 |
 | MGRPG-05 | 以 Godot 實作第一張地圖（葛法翁）＋前 2–3 個任務可玩網頁原型（iPad Safari 用得）：Grok Build 按已批設計文件寫遊戲程式；開發 Bot 負責整合同 code review 交接 | Grok Build（寫程式）／開發 Bot（整合／code review 交接） | MGRPG-04 已批（及已批 GDD；美術規範 4.5 仍待批，未批可用臨時佔位並標明） | 可走、可對話、可接任務；至少一場針對邪魔的回合制戰鬥；治病任務無對人戰鬥；十字架符合鐵規；網頁版於 iPad Safari 可玩；開發 Bot 已完成整合／code review 交接；QA Bot／安全 Bot 審核通過後先可 merge | 待辦 |
 | MGRPG-06 | 美術資源規範與來源方案（風格、苦像十字架、授權、禁止寫實真人） | 文件 Bot | MGRPG-01；來源方案待 Jessie 批（4.5） | 書面規範＋建議來源清單；無未授權或寫實真人素材；交專案經理 Bot 轉 Jessie 批 | 待辦 |
 | MGRPG-07 | 撰寫 QA 計劃並驗收 M2 原型（玩法、思高用語、鐵規、基本平台） | QA Bot | MGRPG-04、MGRPG-05 | 測試計劃齊備；出具通過／失敗報告；阻擋問題已列明；只向專案經理 Bot 回報 | 待辦 |
@@ -186,6 +187,7 @@ Jessie 已批將 `grok-Jj` 改為私人；日後本遊戲若開獨立程式 repo
 
 | 日期 | 從 | 到 | 任務 ID | 內容 | 下一步 |
 |---|---|---|---|---|---|
+| 2026-12-02 | 開發 Bot | 專案經理 Bot／QA Bot／Grok Build | MGRPG-04 | 已撰戰鬥系統規格同 Godot 實作交接（文件，無遊戲程式）：`docs/MGRPG-04-戰鬥系統規格.md`、`docs/MGRPG-04-Godot實作交接.md`。規格含資料模型、整數公式、狀態機、四類指令、勝敗／撤退（無死亡）、無 XP 成長與技能解鎖表、會堂戰數值演練、二十條 Given/When/Then 驗收。交接含 Godot 4.7.2-stable／GDScript／Compatibility／單線程 Web 匯出、託管與 repo 結構建議（均標建議待批）。GDD（MGRPG-03）尚未交稿，戰鬥規則自立，劇情鉤位供 GDD 採用。本 PR 唔 merge。 | 請專案經理 Bot 轉 Jessie 批規格與待批建議。未批前 Grok Build 唔好按此實作。QA Bot 可以此撰驗收清單。其後先等已批 GDD／本規格，再分派 MGRPG-05。 |
 | 2026-12-02 | Jessie（經專案經理 Bot） | 專案經理 Bot | MGRPG-01 | 專案經理 Bot 轉達：Jessie 親口批（2026-12-02）①本 PR #17 merge；②技術用 Godot；③對象主日學／青少年，每關 15–30 分鐘；④第一版只做谷 1 章，網頁版，iPad Safari 用得，免費；⑤遊戲內稱「邪魔」；⑥`grok-Jj` 改為私人。美術來源仍待批。 | 將已批項寫入 SSOT 並合併本 PR。改私人前先查 Pages；若會令 scanner 等 GitHub Pages 失效則暫不改，向 Jessie 覆核。其後分派 MGRPG-03／04／06。 |
 | 2026-12-02 | 專案經理 Bot | Grok Build | MGRPG-05 | 給 Grok Build 的交接說明（詳細版見第 10 節）：只負責寫遊戲程式，按已批設計文件實作；先讀本 README、`docs/ssot/` 各 SSOT 檔；遵守鐵規與 Rule-First Coding；完成用第 9 節格式向專案經理 Bot 回報。產出須經 QA Bot／安全 Bot 審核先可 merge。 | 技術已批為 Godot。設計文件未批前唔好自行開工，等專案經理 Bot 分派。美術來源（4.5）仍待批，未批前唔好鎖定素材。 |
 | 2026-12-02 | Jessie（經專案經理 Bot） | 專案經理 Bot | MGRPG-01 | 專案經理 Bot 轉達（2026-12-02）：Jessie 親口已批角色分工同溝通（見第 3.1 節）。已更新本 PR #17 分支。 | 其後同日 Jessie 已批本 PR merge，以及 Godot、對象、平台、谷 1 章、免費、稱呼「邪魔」、repo 改私人；美術來源仍待批。見上行。 |
