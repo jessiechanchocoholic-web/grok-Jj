@@ -7,7 +7,7 @@
 - **必讀規格**：[MGRPG-04-戰鬥系統規格.md](./MGRPG-04-戰鬥系統規格.md)
 - **專案計劃**：[../README.md](../README.md)
 
-本文件技術選項（精確版本號、託管位置、測試框架、資料夾是否獨立 repo）仍標 **建議，待批**。下列已批，唔好重問：引擎用 Godot；第一版網頁、iPad Safari、免費；遊戲程式 repo 必須私人並須 Jessie 親口批准先開；驅魔由耶穌一句話完成（玩家永不自行驅魔）；指令顯示名「叱責」；第一版為序章＋會堂驅魔＋西滿家＋傍晚門前，不納入谷 1:35-45；**角色為 AI 卡通**（人手核對鐵規）；**地圖與 UI 用 CC0**；**音樂為 CC0、無人聲**。
+本文件技術選項（精確版本號、託管位置、測試框架、資料夾是否獨立 repo）仍標 **建議，待批**。下列已批，唔好重問：引擎用 Godot；第一版網頁、iPad Safari、免費；遊戲程式 repo 必須私人並須 Jessie 親口批准先開；驅魔由耶穌一句話完成（玩家永不自行驅魔；盤據最低 1，壓低線 `hold_yield` 預設 6）；指令顯示名「叱責」，日誌「你叱責邪魔。（盤據 -N）」；第一版為序章＋會堂驅魔＋西滿家＋傍晚門前，不納入谷 1:35-45；**角色為 AI 卡通**（人手核對鐵規）；**地圖與 UI 用 CC0**；**音樂為 CC0、無人聲**。
 
 Grok Build 請等 Jessie 批核本規格與 GDD、並經專案經理 Bot 分派 MGRPG-05 後先寫程式。產出須經 QA Bot／安全 Bot 審核，未經 Jessie 批准唔好 merge、唔好公開部署。
 
@@ -197,11 +197,11 @@ func submit_command(command_id) -> Dictionary   # 非法時 { "ok": false, "erro
 func is_input_locked() -> bool
 ```
 
-`submit_command` 只在 `PLAYER_TURN` 且未鎖定時生效。`JESUS_WORD`、`ENEMY_TURN` 必須鎖定。Flee 的二次確認由 UI 做，session 只接收已確認的 `FLEE`。達 `release_threshold` 之後，session 只能進入 `JESUS_WORD` 再 `VICTORY`，不准提供 `exorcise_by_player()` 或同等方法。
+`submit_command` 只在 `PLAYER_TURN` 且未鎖定時生效。`JESUS_WORD`、`ENEMY_TURN` 必須鎖定。Flee 的二次確認由 UI 做，session 只接收已確認的 `FLEE`。達 `hold_yield`（預設 6）之後，session 只能進入 `JESUS_WORD`（此相位即係驅魔本身）再 `VICTORY`。盤據結算必須 `hold = max(1, hold - delta)`，不准出現 `hold == 0`，不准提供 `exorcise_by_player()` 或同等方法。
 
 ### 5.4 純函數（`battle_formulas.gd`）
 
-必須可在無場景、無 IO 下呼叫。包括：`rebuke_delta(...)`、`pray_effect(...)`、`witness_effect(...)`、`stand_effect(...)`、`flee_chance(focus)`、`incoming_turmoil(...)`。公式以規格第 8–9 節為準。
+必須可在無場景、無 IO 下呼叫。包括：`rebuke_delta(...)`（識別碼沿用 `rebuke`，顯示名「叱責」）、`apply_hold_reduction(hold, delta) -> int`（回傳 `max(1, hold - delta)`）、`reached_yield(hold, hold_yield) -> bool`、`pray_effect(...)`、`witness_effect(...)`、`stand_effect(...)`、`flee_chance(focus)`、`incoming_turmoil(...)`。叱責日誌格式必須恰好為 `"你叱責邪魔。（盤據 -%d）" % delta`。公式以規格第 8–9 節為準。
 
 ### 5.5 進度（戰鬥結束後先寫）
 
@@ -226,7 +226,7 @@ RewardService.apply_first_clear(progress, encounter_id, quest_id) -> Dictionary
   "display_name": "會堂的邪魔",
   "scripture_ref": "谷 1:21-28",
   "hold_max": 24,
-  "release_threshold": 0,
+  "hold_yield": 6,
   "turmoil": 4,
   "resist": 2,
   "pattern_id": "simple_cycle",
@@ -265,10 +265,10 @@ RewardService.apply_first_clear(progress, encounter_id, quest_id) -> Dictionary
 測試分層：
 
 1. **純函數**：每一條公式同邊界（規格第 17、18 節 AC-03 至 AC-07、AC-17、AC-19）。
-2. **狀態機**：`EncounterGate` 拒絕對人／耶穌開戰（AC-01、AC-15）；拒絕對序章／西滿家／傍晚門前開戰（AC-21）；`jesus_completes_exorcism` 不為 true 則拒絕（AC-22）；盤據達門檻進入 `JESUS_WORD` 後先可 `VICTORY`（AC-09），且無「玩家驅離」路徑；安定 0 撤退（AC-10）；12 回合逾時不播 JesusWord（AC-11）；非法指令 no-op。
+2. **狀態機**：`EncounterGate` 拒絕對人／耶穌開戰（AC-01、AC-15）；拒絕對序章／西滿家／傍晚門前開戰（AC-21）；`jesus_completes_exorcism` 不為 true 則拒絕（AC-22）；`hold <= hold_yield` 且 `hold >= 1` 時進入 `JESUS_WORD`，播完後先可 `VICTORY`（AC-09）；全程不得出現 `hold == 0`（AC-24）；安定 0 撤退（AC-10）；12 回合未到壓低線則逾時、文案「還沒等到平靜」（AC-11）；非法指令 no-op。
 3. **逃離**：注入 RNG，分別鎖定成功與失敗（AC-08）。
 4. **獎勵／解鎖**：首次與重打（AC-12、AC-13、AC-14）；確認資料結構無 `xp`。
-5. **演練**：以規格第 16 節為藍本，逐步 assert（AC-20）。期望值按第 6 節狀態持續規則寫死在測試，唔好每次人手對表。
+5. **演練**：以規格第 16 節為藍本，逐步 assert（AC-20）。第 7 回合叱責後盤據為 2（≤ 6），不進入敵方第 7 回合，經 `JesusWord` 才勝利。期望值寫死在測試。
 6. **手動／裝置**（QA Bot，MGRPG-07）：iPad Safari 觸控、音訊解鎖、直橫向、戰鬥文案與鐵規（AC-18）。
 
 Headless 建議：
@@ -302,7 +302,7 @@ CI 必須跑 headless 測試；測試失敗則唔出 Web artifact。
 2. `battle_types` + `battle_formulas` + 單元測試（先全綠）。
 3. `BattleSession` 狀態機 + `EncounterGate` + 獎勵／解鎖。
 4. 最簡 UI（四指令顯示「叱責／禱告／呼求／見證／堅守／逃離」、兩條敘述條、日誌）；角色／地圖／UI 按已批來源，未到位則用佔位並標明。
-5. 會堂一場可玩循環：盤據達門檻 → 不可操作的 `JesusWord`（谷 1:25-26）→ 勝利文案歸於耶穌。
+5. 會堂一場可玩循環：盤據壓至 `hold_yield`（6）且不低於 1 → 不可操作的 `JesusWord`（谷 1:25-26，即驅魔本身）→ 勝利文案「邪魔出去了」。允許重玩，不發額外獎勵。
 6. 確認序章、西滿家、傍晚門前無 `start_battle`。
 7. Web 單線程匯出，iPad Safari 冒煙測試；音樂 CC0、無人聲，首次輕觸解鎖。
 8. 交開發 Bot code review，再交 QA／安全；唔自行 merge。

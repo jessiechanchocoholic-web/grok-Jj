@@ -81,16 +81,16 @@
 
 | 欄位 | 型別 | 範圍／預設 | 說明 |
 |---|---|---|---|
-| `follow_level` | int | 0–10，開場序章後預設 **1**（已答應跟隨） | 跟隨程度。**唔會**因打贏邪魔而自動加（見第 11 節）。第一版谷 1 章預計最高到 **3**（與 GDD 9.1 對齊） |
+| `follow_level` | int | 0–10，開場序章後預設 **1**（已答應跟隨） | 跟隨程度。**唔會**因打贏邪魔而自動加（見第 11 節）。第一版谷 1 章完成三關後為 **4**（序章 1，會堂 +1，西滿家 +1，傍晚門前 +1；與 GDD §9.1／§15.2 第 9 項對齊） |
 | `miracles_witnessed` | Array[String] | 預設 `[]` | 見過的奇蹟 ID |
-| `lessons_witnessed` | Array[String] | 預設 `[]` | 教訓／事件見證（例如序章 `called_to_follow`），唔算奇蹟 |
+| `lessons_witnessed` | Array[String] | 預設 `[]` | 教訓／事件見證（例如序章 `call_by_the_sea`），唔算奇蹟 |
 | `quests_completed` | Array[String] | 預設 `[]` | 已完成任務 ID |
 | `cleared_encounter_ids` | Array[String] | 預設 `[]` | 已首次完成的戰鬥遭遇；用於防止重複獎勵 |
 | `unlocked_skill_ids` | Array[String] | 開場含基礎技能，見第 12 節 | 已解鎖技能 |
 | `composure_max` | int | 預設 **20**（範圍 10–40） | 心靈安定上限。安定是「心神是否動搖」，**唔係生命值／血量**，介面禁用「HP／血」 |
 | `focus_max` | int | 預設 **5**（範圍 3–8） | 專注上限，禱告會消耗、堅守會回復 |
 
-開場建議：序章結束後 `follow_level = 1`，`lessons_witnessed` 含 `called_to_follow`（蒙召），未見過奇蹟，已解鎖 `rebuke_basic`、`pray_basic`、`stand_flee`。`witness_teaching` 在有合資格見證來源時先亮起（見 8.3）。
+開場建議：完成必經序章任務 `quest_prologue_call` 後 `follow_level = 1`，`lessons_witnessed` 含 `call_by_the_sea`（蒙召），未見過奇蹟，已解鎖 `rebuke_basic`、`pray_basic`、`stand_flee`。`witness_teaching` 在有合資格見證來源時先亮起（見 8.3）。
 
 ### 5.2 玩家（單場戰鬥中）
 
@@ -109,8 +109,8 @@
 | `id` | String | 例如 `spirit_capernaum_synagogue` | 資料鍵；顯示名用「會堂的邪魔」等敘述名稱，**禁用**霸氣或美化名稱（例如「暗黑領主」） |
 | `display_name` | String | 必須含「邪魔」 | 介面名稱 |
 | `scripture_ref` | String | 例如 `谷 1:21-28` | 只寫章節，唔抄整段經文 |
-| `hold_max` / `hold` | int | 第一版 12–36；會堂戰預設 **24** | 盤據程度（對那人的纏擾）。降至 `release_threshold` 時，**唔算玩家驅離**，改交 `JesusWord` |
-| `release_threshold` | int | 預設 **0** | 盤據門檻。`hold <= release_threshold` 即觸發耶穌一句話 |
+| `hold_max` / `hold` | int | 第一版 12–36；會堂戰預設 **24** | 盤據程度（對那人的纏擾）。降至 `hold_yield`（壓低線）時，進入耶穌終局（驅魔本身），**不是玩家把盤據打至 0** |
+| `hold_yield` | int | 預設 **6**（必須 ≥ 1；約為會堂 `hold_max` 24 的四分一，依 GDD §8.3／§15.2） | 壓低線。`hold <= hold_yield` 即觸發耶穌終局。玩家指令**不可**把 `hold` 降到 0 |
 | `turmoil` | int | 2–8；會堂戰預設 **4** | 擾亂：對玩家安定造成的基礎傷害 |
 | `resist` | int | 0–6；會堂戰預設 **2** | 抗拒：減低叱責減盤據效果（戰鬥中可被見證暫降） |
 | `resist_current` | int | 開場 = `resist` | 含狀態後的當前抗拒 |
@@ -174,7 +174,7 @@ PlayerTurn  ←─────────────────────�
        ▼                                   │
 ResolvePlayerCommand                       │
        ▼                                   │
-ThresholdCheck：hold <= release_threshold ？
+ThresholdCheck：hold <= hold_yield ？
        │是                                 │
        ▼                                   │
 JesusWord（不可操作；耶穌一句話，谷 1:25-26）│
@@ -211,7 +211,7 @@ RoundEnd（狀態持續 -1；回合號 +1）           │
 
 全部為整數。`resist_used` = 結算當下的 `resist_current`。
 
-指令只改變盤據、安定、專注與狀態；**任何指令的結算函式都唔准把戰鬥直接標成「玩家驅離」。** 達門檻之後必須走 `JesusWord`。
+指令只改變盤據、安定、專注與狀態；**任何指令的結算函式都唔准把戰鬥直接標成「玩家驅離」。** 達壓低線之後必須走 `JesusWord`（耶穌終局即係驅魔本身）。
 
 ### 8.1 叱責（`rebuke`）
 
@@ -221,7 +221,7 @@ RoundEnd（狀態持續 -1；回合號 +1）           │
 
 ```
 base = 4
-若已解鎖 skill_id == "rebuke_protect"：base = 6
+若已解鎖 skill_id == "rebuke_firm"：base = 6
 
 follow_bonus        = follow_level          # 開場 follow_level=1 即 +1
 prayer_bonus        = 4（pray_deep 則 6）若有 prayer_prepared，否則 0
@@ -230,17 +230,17 @@ shaken_penalty      = 2 若有 shaken，否則 0
 
 delta = base + follow_bonus + prayer_bonus + witness_bonus - resist_used - shaken_penalty
 delta = max(1, delta)
-hold  = max(0, hold - delta)
+hold  = max(1, hold - delta)          # 永不可歸零
 施加 guarding（直到下一次敵人行動結束）
 ```
 
 之後：若存在 `prayer_prepared` 或 `witness_blessing`，立即移除（已消耗）。
 
-若解鎖 `rebuke_protect`：除 base = 6 外，`guarding` 改為該次擾亂 -2（仍最低 0）。此技能只係更穩地護人、更有效減盤據，**唔係更強的驅魔，亦唔改名或寫成「堅定叱責／完成驅魔」。**
+若解鎖 `rebuke_firm`：除 base = 6 外，`guarding` 改為該次擾亂 -2（仍最低 0）。顯示名為「堅定叱責」（GDD §15.2 第 1 項）。只係更有效壓低盤據並加強護持，**仍然不可把盤據歸零，亦不是完成驅魔。**
 
-戰鬥日誌：「你開口叱責，護住那人。（盤據 -{delta}）」禁用「造成 X 傷害」「你把邪魔趕出去了」。
+戰鬥日誌必須恰好為：「你叱責邪魔。（盤據 -{delta}）」。禁用「奉主的名」、禁用「造成 X 傷害」、禁用「驅離／趕出去」。
 
-若此次結算後 `hold <= release_threshold`：不進入敵方回合，轉 `JesusWord`。
+若此次結算後 `hold <= hold_yield`：不進入敵方回合，轉 `JesusWord`（耶穌終局）。
 
 ### 8.2 禱告／呼求（`pray`）
 
@@ -255,7 +255,7 @@ composure = min(composure_max, composure + heal)
 施加 peace（直到下一次敵人行動結束）
 ```
 
-禱告本身唔完成驅魔。若因其他狀態令 `hold` 已在門檻下（正常不應發生），同樣轉 `JesusWord`。
+禱告本身唔完成驅魔。若因其他狀態令 `hold` 已在壓低線或以下（正常不應發生），同樣轉 `JesusWord`。
 
 ### 8.3 見證（`witness`）
 
@@ -265,12 +265,12 @@ composure = min(composure_max, composure + heal)
 
 1. 本場 `context_witness_ids` 非空（例如會堂剛聽過的教訓 `synagogue_teaching`）→ **基本見證**
 2. `miracles_witnessed` 非空 → **奇蹟見證**（較強）。若兩者都有，用較強者，不叠兩次減盤據
-3. 序章 `called_to_follow` 屬教訓／事件，可作為基本見證來源（效力同本場教訓），但唔算「見過奇蹟」
+3. 序章 `call_by_the_sea` 屬教訓／事件，可作為基本見證來源（效力同本場教訓），但唔算「見過奇蹟」
 
 基本見證（`witness_teaching`）：
 
 ```
-hold = max(0, hold - 3)
+hold = max(1, hold - 3)
 施加 resistance_down（-2，2 回合）
 施加 witness_blessing（至下次叱責或 1 回合）
 ```
@@ -278,12 +278,12 @@ hold = max(0, hold - 3)
 奇蹟見證（`witness_miracle`，須已解鎖且至少見過一個奇蹟）：
 
 ```
-hold = max(0, hold - 5)
+hold = max(1, hold - 5)
 施加 resistance_down（-3，2 回合）
 施加 witness_blessing
 ```
 
-見證**唔消耗**專注。若此次後 `hold <= release_threshold`，轉 `JesusWord`。
+見證**唔消耗**專注。若此次後 `hold <= hold_yield`，轉 `JesusWord`。
 
 ### 8.4 堅守（`stand`）
 
@@ -328,7 +328,7 @@ flee_chance = clamp(55 + focus * 5, 40, 90)    # 專注 3 → 70
 incoming = 上述基礎傷害
 若玩家有 peace：          incoming = incoming / 2     # 整數除
 若玩家有 standing_firm：  incoming = incoming - 3（stand_peace 則 -5）
-若玩家有 guarding：       incoming = incoming - 1（rebuke_protect 則 -2）
+若玩家有 guarding：       incoming = incoming - 1（rebuke_firm 則 -2）
 incoming = max(0, incoming)
 composure = max(0, composure - incoming)
 然後移除 peace、standing_firm、guarding（若存在）
@@ -344,12 +344,12 @@ composure = max(0, composure - incoming)
 
 | 結果碼 | 條件 | 玩家後果 | 獎勵 |
 |---|---|---|---|
-| `Victory`（DrivenOut） | `hold <= release_threshold`，且已播完 `JesusWord` | 耶穌一句話，邪魔被驅離；那人回復安寧（溫和演出） | 若 `encounter.id` 未在 `cleared_encounter_ids`：於任務結算發首次獎勵。重打不再發跟隨程度 |
+| `Victory` | `hold <= hold_yield`，且已播完 `JesusWord`（耶穌終局即係驅魔本身） | 耶穌說出谷 1:25 的一句話後，文案為「邪魔出去了」；那人回復安寧（溫和演出） | 若 `encounter.id` 未在 `cleared_encounter_ids`：於任務結算發首次獎勵。**允許重玩會堂戰，但不再發跟隨程度或奇蹟紀錄**（GDD §15.2 第 13 項，已定） |
 | `RetreatNeedPray` | `composure <= 0` | 退回安全點；安定回復滿、專注回復 3；清除戰鬥中狀態 | 無。可再挑戰。禁止 Game Over、死亡、扣跟隨程度。**不算驅魔完成** |
 | `RetreatFlee` | 逃離成功 | 同上回復 | 無。**不算驅魔完成**，不播 `JesusWord` |
-| `RetreatTimeout` | 完成第 12 回合仍未達門檻 | 文案：「這次還沒能護住場面，你先退到安靜的地方再禱告。」 | 無。不播 `JesusWord`，不發首次通關獎勵 |
+| `RetreatTimeout` | 完成第 12 回合仍未到壓低線 | 文案：「這次還沒等到平靜，你先退到安靜的地方再禱告。」 | 無。不播 `JesusWord`，不發首次通關獎勵 |
 
-**沒有**「因玩家最後一擊而驅離」的結果碼。測試若見到 `exorcised_by_player` 或未經過 `JesusWord` 的 `Victory`，即為失敗。
+**沒有**「因玩家把盤據打至 0 而勝利」的結果碼。測試若見到 `hold == 0`、`exorcised_by_player`，或未經過 `JesusWord` 的 `Victory`，即為失敗。
 
 `JesusWord` 內容方向（會堂；引文依 PR #19 GDD 已核對思高）：耶穌叱責他說：「不要作聲！從他身上出去！」（谷 1:25）。隨後邪魔離開（谷 1:26）。**演出必須溫和**：暗影散去、那人漸漸安寧；即使經文有「拘攣／大喊」等描述，遊戲**不得**演出令人害怕的身體痛苦或慘叫。
 
@@ -363,12 +363,12 @@ composure = max(0, composure - incoming)
 
 | 事件（第一版，已批範圍） | 跟隨程度 | 見證紀錄 | 戰鬥？ |
 |---|---|---|---|
-| 序章：蒙召跟隨（谷 1:16-20） | 設為 1（開場） | 教訓／事件 `called_to_follow`（蒙召） | 無 |
+| 序章：蒙召跟隨（谷 1:16-20；必經，任務 `quest_prologue_call`） | 設為 1（開場） | 教訓／事件 `call_by_the_sea`（蒙召） | 無 |
 | 關 1 會堂驅魔任務首次完成（谷 1:21-28） | +1（1→2） | 奇蹟 `exorcism_capernaum_synagogue`（**見證耶穌驅魔**，不是「玩家驅魔」）；可另記教訓 `authoritative_teaching` | 有回合制戰鬥，結束必須經 `JesusWord` |
 | 關 2 西滿家裏的醫治（谷 1:29-31） | +1（2→3） | 奇蹟 `healing_simons_mother_in_law` | **無戰鬥** |
-| 關 3 傍晚門前（谷 1:32-34） | 不加（谷 1 章跟隨程度封頂 3，與 GDD 對齊） | 奇蹟 `healings_at_the_door` | **無回合制戰鬥**；治病與驅魔皆以過場見證，仍歸於耶穌 |
+| 關 3 傍晚門前（谷 1:32-34；第一版必做，任務 `quest_door_healings`） | +1（3→4） | 奇蹟 `healings_at_the_door` | **無回合制戰鬥**；治病與驅魔皆以過場見證，仍歸於耶穌 |
 
-重複完成不加跟隨程度。`follow_level` 上限 10；本章封頂 3。戰鬥本身不直接加跟隨程度（由任務結算加，避免戰鬥與任務各加一次）。
+重複完成不加跟隨程度。`follow_level` 上限 10。第一版完成三關後為 4。戰鬥本身不直接加跟隨程度（由任務結算加，避免戰鬥與任務各加一次）。
 
 **不納入**：谷 1:35-45 的清晨祈禱、癩病人等，唔設任務、奇蹟卡、解鎖依賴。
 
@@ -387,11 +387,10 @@ composure = max(0, composure - incoming)
 | `witness_miracle` | 見證（奇蹟） | `miracles_witnessed.size() >= 1`（通常於會堂任務完成後） | 較強見證（第 8.3 節） |
 | `pray_deep` | 深切呼求 | `follow_level >= 2` **或** 已完成 `quest_simons_house_healing` | 禱告回復 5、禱告預備 +6 |
 | `stand_peace` | 安然堅守 | `follow_level >= 2` **且** 已完成 `quest_synagogue_exorcism` | 堅守減傷由 3 改為 5 |
-| `rebuke_protect` | 護持叱責 | `follow_level >= 3` **且** `miracles_witnessed` 含至少一個以 `exorcism_` 開頭的奇蹟（即見證過**耶穌**驅魔） | 叱責 base = 6，護持減擾亂改 -2。**不是驅魔術，亦不使用「堅定叱責」一名** |
+| `rebuke_firm` | 堅定叱責 | `follow_level >= 3` **且** `miracles_witnessed` 含至少一個以 `exorcism_` 開頭的奇蹟（即見證過**耶穌**驅魔） | 叱責 base = 6，護持減擾亂改 -2。仍須 `hold = max(1, …)`，**不是完成驅魔** |
+| `serve_care` | 服事 | 已有奇蹟 `healing_simons_mother_in_law`（通常於完成關 2 後） | 非戰鬥技能（GDD §15.2 第 12 項）：關 2、關 3 服事任務（取水、陪伴、傳話、引導排隊）更快完成。效率數值建議待批。 |
 
-第一場會堂戰鬥開始時，只有基礎指令＋本場教訓（及序章蒙召）見證；尚未有 `pray_deep`／`rebuke_protect`。會堂首次完成後跟隨程度到 2，錄得驅魔奇蹟，解鎖 `pray_deep`、`stand_peace`、`witness_miracle`。西滿家完成後跟隨程度到 3，解鎖 `rebuke_protect`（本章已無後續戰鬥，留待日後章節使用；第一版唔另造第四場戰鬥）。
-
-地圖／服事類技能（例如 GDD 草案的「服事」「引導人群」）由 GDD 定義，不屬本戰鬥規格的指令表。
+第一場會堂戰鬥開始時，只有基礎指令＋本場教訓（及序章蒙召）見證；尚未有 `pray_deep`／`stand_peace`／`rebuke_firm`。會堂首次完成後跟隨程度到 2，錄得驅魔奇蹟，解鎖 `pray_deep`、`stand_peace`、`witness_miracle`。西滿家完成後跟隨程度到 3，解鎖 `rebuke_firm` 與 `serve_care`。第一版之後再無回合制戰鬥，故強化戰鬥技能主要在**重玩會堂戰**時體驗（允許重玩，不再發獎勵，見第 11 節與 GDD §15.2 第 13 項）。
 
 ---
 
@@ -421,8 +420,8 @@ composure = max(0, composure - incoming)
 
 ### 15.1 序章：蒙召跟隨（谷 1:16-20）
 
-- 併入關 1 開頭（與 GDD 7.2 對齊）。玩家跟隨，學習移動與對話；耶穌台詞只用已核對經文，唔為耶穌創作召叫對白。
-- **無戰鬥。** 結束後 `follow_level = 1`，記入 `called_to_follow`。
+- 併入關 1 開頭，**必經一幕**（任務 `quest_prologue_call`，與 GDD 7.2／§15.2 第 10 項對齊）。玩家跟隨，學習移動與對話；耶穌台詞只用已核對經文，唔為耶穌創作召叫對白。
+- **無戰鬥。** 結束後 `follow_level = 1`，記入教訓／事件 `call_by_the_sea`。
 
 ### 15.2 關 1 會堂驅魔（用來驗證戰鬥循環）
 
@@ -430,7 +429,7 @@ composure = max(0, composure - incoming)
 - `encounter_id`: `encounter_synagogue_exorcism`
 - `spirit_id`: `spirit_capernaum_synagogue`
 - `display_name`: 會堂的邪魔
-- `hold_max`: 24，`release_threshold`: 0，`turmoil`: 4，`resist`: 2
+- `hold_max`: 24，`hold_yield`: 6，`turmoil`: 4，`resist`: 2
 - `context_witness_ids`: `["synagogue_teaching"]`（亦可連序章蒙召）
 - `jesus_completes_exorcism`: true，`jesus_word_ref`: `谷 1:25-26`
 - 首次獎勵：見第 11 節
@@ -440,10 +439,10 @@ composure = max(0, composure - incoming)
 - 經文：谷 1:29-31。「西滿的岳母」為正文稱謂（小標題「治好伯多祿的岳母」可作設計註記）。
 - 遇熱症、醫治、服事：**禁止**呼叫 `start_battle`。
 
-### 15.4 關 3 傍晚門前（第一版納入，無回合制戰鬥）
+### 15.4 關 3 傍晚門前（第一版必做，無回合制戰鬥）
 
-- 經文：谷 1:32-34。治病與「驅逐了許多魔鬼」以過場與見證呈現，**歸於耶穌，唔做成回合制戰鬥**，亦唔針對病人開戰（與 GDD 7.5、8.6 對齊）。
-- 可做服事／秩序任務（帶路、遞水、陪伴）。記入 `healings_at_the_door`；不加跟隨程度（本章封頂 3）。
+- 經文：谷 1:32-34。治病與「驅逐了許多魔鬼」以過場與見證呈現，**歸於耶穌，唔做成回合制戰鬥**，亦唔針對病人開戰（與 GDD 7.5、8.7／§15.2 第 8 項對齊）。
+- 任務 `quest_door_healings`。可做服事／秩序任務（帶路、遞水、陪伴）。首次完成：`follow_level` +1（3→4），記入奇蹟 `healings_at_the_door`。
 
 ### 15.5 明確排除
 
@@ -453,51 +452,50 @@ composure = max(0, composure - incoming)
 
 ## 16. 數值演練（會堂第一戰，開場預設）
 
-假設：`follow_level = 1`，無奇蹟，無 `pray_deep`／`rebuke_protect`；玩家安定 20、專注 3；邪魔盤據 24、門檻 0、擾亂 4、抗拒 2；有本場教訓見證。逃離以外無亂數。以下逐步以第 6 節為準；實作測試應鎖定期望值。
+假設：`follow_level = 1`，無奇蹟，無 `pray_deep`／`rebuke_firm`；玩家安定 20、專注 3；邪魔盤據 24、`hold_yield` = 6，擾亂 4、抗拒 2；有本場教訓見證。逃離以外無亂數。盤據結算一律 `hold = max(1, hold - delta)`。以下逐步以第 6 節為準；實作測試應鎖定期望值。
 
 | 回合 | 玩家指令 | 關鍵結算 | 之後狀態（玩家安定／專注／盤據） |
 |---|---|---|---|
 | 1 | 禱告／呼求 | 專注 3→2；安定已滿故 +0；得禱告預備、平安 | 20／2／24 |
 | 1 敵 | 擾亂 | 4 經平安減半 → 2；消耗平安 | 18／2／24 |
-| 2 | 叱責 | delta = 4+1+4+0-2-0 = 7；消耗禱告預備；得護持；盤據 24→17 | 18／2／17 |
+| 2 | 叱責 | 日誌：「你叱責邪魔。（盤據 -7）」；delta = 4+1+4+0-2-0 = 7；消耗禱告預備；得護持；盤據 24→17（仍高於壓低線 6） | 18／2／17 |
 | 2 敵 | 擾亂 | 4，經護持 -1 → 3；安定 18→15 | 15／2／17 |
 | 3 | 見證（教訓） | 盤據 17→14；抗拒減弱 -2（當前抗拒 0）；見證加持 | 15／2／14 |
 | 3 敵 | 叫囂（第 3 個敵方回合） | 傷害 max(1,4-1)=3；安定 15→12；得動搖 | 12／2／14 |
-| 4 | 叱責 | 動搖 -2，見證加持 +2，抗拒 0：delta = 4+1+0+2-0-2 = 5；消耗見證加持；得護持；盤據 14→9 | 12／2／9 |
+| 4 | 叱責 | 日誌：「你叱責邪魔。（盤據 -5）」；動搖 -2，見證加持 +2，抗拒 0：delta = 4+1+0+2-0-2 = 5；消耗見證加持；得護持；盤據 14→9 | 12／2／9 |
 | 4 敵 | 擾亂 | 4-1=3；安定 12→9 | 9／2／9 |
 | 5 | 堅守 | 專注 2→3；得堅守；若動搖仍在則清除 | 9／3／9 |
 | 5 敵 | 擾亂 | 4-3=1；安定 9→8；消耗堅守 | 8／3／9 |
 | 6 | 禱告／呼求 | 專注 3→2；安定 8+3=11；禱告預備、平安 | 11／2／9 |
 | 6 敵 | 叫囂 | 基礎 3，經平安減半 → 1；安定 11→10；施加動搖 | 10／2／9 |
-| 7 | 叱責 | delta = 4+1+4+0-0-2 = 7；盤據 9→2；消耗禱告預備；得護持 | 10／2／2 |
-| 7 敵 | 擾亂 | 4-1=3；安定 10→7 | 7／2／2 |
-| 8 | 叱責 | delta = max(1, 4+1-0-2) = 3；盤據 2→0，**達門檻** | 不進入敵方第 8 回合 |
+| 7 | 叱責 | 日誌：「你叱責邪魔。（盤據 -7）」；delta = 4+1+4+0-0-2 = 7；盤據 `max(1, 9-7) = 2`；**2 ≤ hold_yield 6，達壓低線**；消耗禱告預備 | 10／2／2；不進入敵方第 7 回合 |
 
-達門檻後進入 `JesusWord`：耶穌說出谷 1:25 的一句話，邪魔離開（谷 1:26）。結果為 `Victory`，文案歸於耶穌，**不記「你驅離了邪魔」**。任務首次完成則跟隨程度 1→2，記入奇蹟，解鎖 `pray_deep`、`stand_peace`、`witness_miracle`。
+盤據 2（≥ 1，永不歸零）且 ≤ 6，進入 `JesusWord`：耶穌終局即係驅魔本身——耶穌說出谷 1:25 的一句話，然後「邪魔出去了」（谷 1:26）。此時才是 `Victory`。任務首次完成則跟隨程度 1→2，記入奇蹟，解鎖 `pray_deep`、`stand_peace`、`witness_miracle`。重玩同一場不再發獎勵。
 
-實作以第 6 節狀態規則為準，本表作教學示例。較短路線（禱告→叱責→見證→叱責→禱告→叱責）亦可在安定未降至 0 時達門檻，同樣必須經 `JesusWord`。
+實作以第 6 節狀態規則為準，本表為鎖定測試期望值的演練。
 
 ---
 
 ## 17. 邊界情況
 
 1. 目標是 `person` 或耶穌：不准開戰鬥（AC-01、AC-02、AC-15）。
-2. `hold` 喺玩家指令後 `<= release_threshold`：立即 `JesusWord`，敵人唔行動，然後 `Victory`。沒有「玩家最後一擊驅離」。
+2. `hold` 喺玩家指令後永遠 `>= 1`。若 `hold <= hold_yield`：立即 `JesusWord`（耶穌終局即驅魔），敵人唔行動，播完後才 `Victory`。沒有「玩家把盤據打至 0」。
 3. `composure` 恰好為 0：立即撤退需再禱告；唔顯示死亡；不播 `JesusWord`。
 4. 安定已滿時禱告：仍消耗專注、仍施加狀態，安定不加超過上限。
 5. 專注為 0 時禱告：指令無效（按鈕停用）；若程式被強制呼叫，必須 no-op 並回傳 `COMMAND_ILLEGAL`。
 6. 見證無來源：同上，`COMMAND_ILLEGAL`。
 7. 逃離失敗：敵人仍行動；可連續逃離直至成功或安定為 0。
-8. 第 12 回合結束仍未達門檻：`RetreatTimeout`，即使安定仍大於 0；不播 `JesusWord`。
+8. 第 12 回合結束仍未到壓低線：`RetreatTimeout`，即使安定仍大於 0；不播 `JesusWord`。
 9. 重打已通關遭遇：可再戰、可再經 `JesusWord` 結束，但 `follow_level` 與奇蹟紀錄唔會再加。
-10. 跟隨程度已達本章封頂 3（或總上限 10）：來源事件只記任務／奇蹟，不加數。
+10. 跟隨程度已達總上限 10：來源事件只記任務／奇蹟，不加數。
 11. `peace`、`standing_firm`、`guarding` 同時存在：先半再減堅守再減護持，結果最低 0。
-12. 已解鎖 `stand_peace`／`rebuke_protect` 時，用強化後的減傷值。
+12. 已解鎖 `stand_peace`／`rebuke_firm` 時，用強化後的減傷值。
 13. 戰鬥中途禁止改 `follow_level` 或解鎖技能。
 14. 存檔：建議第一版唔提供戰中存檔；若玩家刷新網頁，等同撤退且不發獎勵（建議，待批）。
 15. 指令在 `EnemyTurn`、`JesusWord` 或演出中必須鎖定。
 16. `jesus_completes_exorcism` 不為 true 的遭遇資料：拒絕開戰。
 17. 西滿家、傍晚門前、序章、以及任何 `person`：呼叫 `start_battle` 必須失敗。
+18. 任何把 `hold` 減到 0 的實作均為錯誤；即使 delta 大於剩餘盤據，結果仍為 1，並隨即檢查是否 ≤ `hold_yield`。
 
 ---
 
@@ -507,11 +505,11 @@ composure = max(0, composure - incoming)
 
 **AC-02**　Given 一個 `actor_kind = unclean_spirit` 且 `jesus_completes_exorcism = true` 的對象，When 呼叫 `start_battle`，Then 進入 `BattleStart`，玩家安定為上限、專注為 3、回合號為 1、玩家先手。
 
-**AC-03**　Given 會堂邪魔預設數值（盤據 24、抗拒 2）且玩家 `follow_level = 1`、無狀態，When 玩家選「叱責」，Then 盤據減少 3（4+1-2），變為 21，獲得 `guarding`，並且輪到敵方回合。戰鬥尚未結束。
+**AC-03**　Given 會堂邪魔預設數值（盤據 24、`hold_yield` 6、抗拒 2）且玩家 `follow_level = 1`、無狀態，When 玩家選「叱責」，Then 盤據減少 3（4+1-2），變為 21（仍 > 6，且 ≠ 0），日誌恰好為「你叱責邪魔。（盤據 -3）」，獲得 `guarding`，並且輪到敵方回合。戰鬥尚未結束。
 
 **AC-04**　Given 玩家專注 ≥ 1，When 選「禱告／呼求」，Then 專注 -1、安定 +3（不超過上限）、獲得 `prayer_prepared` 與 `peace`。
 
-**AC-05**　Given 玩家剛禱告（有禱告預備，無動搖，跟隨 1，抗拒 2），When 選「叱責」，Then 盤據減少 7，並且 `prayer_prepared` 被移除。
+**AC-05**　Given 玩家剛禱告（有禱告預備，無動搖，跟隨 1，抗拒 2，盤據 24），When 選「叱責」，Then 盤據減少 7 變為 17，日誌為「你叱責邪魔。（盤據 -7）」，並且 `prayer_prepared` 被移除。盤據不歸零，亦未到壓低線。
 
 **AC-06**　Given 本場有 `synagogue_teaching`、序章蒙召或至少一個奇蹟，When 選「見證」，Then 盤據按第 8.3 節減少，並施加抗拒減弱與見證加持。Given 兩者皆無，When 選「見證」，Then 指令不生效。
 
@@ -519,17 +517,17 @@ composure = max(0, composure - incoming)
 
 **AC-08**　Given 逃離檢定被注入為成功，When 選「逃離」並確認，Then 戰鬥以 `RetreatFlee` 結束，不進入 `JesusWord`，跟隨程度不變，安定於安全點回復滿。Given 注入為失敗，Then 戰鬥繼續並進入敵方回合，玩家得 `shaken`。
 
-**AC-09**　Given 玩家指令後 `hold <= release_threshold`，When 結算完成，Then 先進入 `JesusWord`（不可操作，顯示谷 1:25-26 方向的一句話），其後結果為 `Victory`；敵方不再行動。Victory 的原因不是「玩家驅離」。
+**AC-09**　Given 玩家指令後 `hold <= hold_yield`（預設 6）且 `hold >= 1`，When 結算完成，Then 先進入 `JesusWord`（不可操作；此相位即係耶穌驅魔本身，顯示谷 1:25-26 方向的一句話），其後結果為 `Victory`，文案為「邪魔出去了」；敵方不再行動。Victory 不得在 `JesusWord` 之前發出。
 
 **AC-10**　Given 敵方行動後 `composure = 0`，When 結算完成，Then 結果為 `RetreatNeedPray`；無死亡畫面；跟隨程度不減；不播 `JesusWord`。
 
-**AC-11**　Given 第 12 回合雙方行動結束且 `hold > release_threshold`、`composure > 0`，When 進入 `RoundEnd`，Then 結果為 `RetreatTimeout`，無首次通關獎勵，無 `JesusWord`。
+**AC-11**　Given 第 12 回合雙方行動結束且 `hold > hold_yield`、`composure > 0`，When 進入 `RoundEnd`，Then 結果為 `RetreatTimeout`，文案含「還沒等到平靜」，無首次通關獎勵，無 `JesusWord`。
 
-**AC-12**　Given 會堂遭遇尚未在 `cleared_encounter_ids`，When 首次經 `JesusWord` 得到 `Victory` 並完成任務結算，Then `follow_level` +1（本章不超過 3），記入對應奇蹟與任務（奇蹟表述為見證耶穌驅魔），並 refresh 技能。Given 同一遭遇再次完成，Then 跟隨程度與奇蹟列表不變。
+**AC-12**　Given 會堂遭遇尚未在 `cleared_encounter_ids`，When 首次經 `JesusWord` 得到 `Victory` 並完成任務結算，Then `follow_level` +1（1→2），記入對應奇蹟與任務（奇蹟表述為見證耶穌驅魔），並 refresh 技能。Given 同一會堂遭遇再次完成（允許重玩），Then 跟隨程度與奇蹟列表不變，不發額外獎勵。
 
 **AC-13**　Given 任何戰鬥結算，When 檢查獎勵與資料，Then 不存在 XP／經驗值／因擊殺或「玩家驅魔」而升級的欄位或介面。
 
-**AC-14**　Given `miracles_witnessed` 從空變為含至少一項，When `refresh` 技能，Then 解鎖 `witness_miracle`。Given `follow_level >= 2` 或已完成西滿家醫治任務，Then 解鎖 `pray_deep`。Given `follow_level >= 2` 且已完成會堂驅魔任務，Then 解鎖 `stand_peace`。Given `follow_level >= 3` 且有 `exorcism_` 奇蹟，Then 解鎖 `rebuke_protect`（顯示名「護持叱責」，不得為「堅定叱責」或任何驅魔術名稱）。
+**AC-14**　Given `miracles_witnessed` 從空變為含至少一項，When `refresh` 技能，Then 解鎖 `witness_miracle`。Given `follow_level >= 2` 或已完成西滿家醫治任務，Then 解鎖 `pray_deep`。Given `follow_level >= 2` 且已完成會堂驅魔任務，Then 解鎖 `stand_peace`。Given `follow_level >= 3` 且有 `exorcism_` 奇蹟，Then 解鎖 `rebuke_firm`（顯示名「堅定叱責」，效果仍不可把盤據歸零）。Given 已有 `healing_simons_mother_in_law`，Then 解鎖 `serve_care`（服事）。
 
 **AC-15**　Given 戰鬥場景與 `JesusWord`，When 檢查可操作單位與指令目標，Then 耶穌不在可選列表，且資料中無耶穌的安定、盤據或其他戰鬥數值；玩家不能向耶穌下指令。
 
@@ -537,17 +535,21 @@ composure = max(0, composure - incoming)
 
 **AC-17**　Given 專注為 0，When 檢查指令列，Then「禱告／呼求」停用；堅守仍可用。
 
-**AC-18**　Given 戰鬥介面與勝利／撤退文案，When 審查用詞與演出，Then 使用「邪魔」「叱責」「耶穌開口，邪魔出去了」「心靈安定」；指令名必須為「叱責」；無「你驅離／擊殺／HP／經驗」；無血腥或恐怖身體傷害；十字架若出現必有苦像。
+**AC-18**　Given 戰鬥介面與勝利／撤退文案，When 審查用詞與演出，Then 指令名為「叱責」；叱責日誌恰好為「你叱責邪魔。（盤據 -N）」；勝利文案為「邪魔出去了」；使用「心靈安定」；無「奉主的名」；無「你驅離／擊殺／HP／經驗」；無血腥或恐怖身體傷害；十字架若出現必有苦像。
 
 **AC-19**　Given 公式除逃離外，When 用同一輸入重複計算，Then 結果完全相同（決定性）。
 
-**AC-20**　Given 第 16 節演練（以第 6 節為準），When 由測試腳本重播，Then 每一步盤據、安定、專注符合規格，且最後一步進入 `JesusWord` 後才 `Victory`。
+**AC-20**　Given 第 16 節演練（以第 6 節為準），When 由測試腳本重播，Then 每一步盤據、安定、專注符合表列期望值；全程 `hold >= 1`；第 7 回合叱責後盤據為 2（≤ 6），進入 `JesusWord` 後才 `Victory`，且不發生敵方第 7 回合。
 
 **AC-21**　Given 序章、西滿家或傍晚門前場景，When 呼叫 `start_battle`，Then 系統拒絕（無回合制戰鬥）。傍晚門前的見證過場不得變成玩家驅魔。
 
 **AC-22**　Given 任何會以驅離作結的遭遇資料，When `jesus_completes_exorcism` 不為 true，Then 拒絕開戰。Given 存在未經過 `JesusWord` 就把邪魔標為已驅離的程式路徑，Then 驗收失敗。
 
-**AC-23**　Given 第一版任務、奇蹟卡與解鎖表，When 檢查依賴，Then 不存在谷 1:35-45、清晨祈禱或癩病人內容。
+**AC-23**　Given 第一版任務、奇蹟卡與解鎖表，When 檢查依賴，Then 不存在谷 1:35-45、清晨祈禱或癩病人內容。序章任務 `quest_prologue_call` 與關 3 任務 `quest_door_healings` 均為必做；關 3 無回合制戰鬥。
+
+**AC-24**　Given 任何玩家指令結算，When 計算新盤據，Then `hold = max(1, hold - delta)`，結果不得為 0。即使 delta 大於當前盤據，結果亦為 1，並檢查是否 ≤ `hold_yield`。
+
+**AC-25**　Given 完成 `quest_door_healings` 且此前 `follow_level = 3`，When 任務首次結算，Then `follow_level` 變為 4，並記入 `healings_at_the_door`。重做不加。
 
 ---
 
@@ -555,18 +557,19 @@ composure = max(0, composure - incoming)
 
 ### 19.1 已批（從「建議待批」移出，唔好重問）
 
-1. 驅魔終結：主角用叱責／禱告／見證減盤據並保護被附的人；`hold <= release_threshold` 後由耶穌一句話完成驅魔（谷 1:25-26）；主角永不自行驅魔。
-2. 指令顯示名用思高「**叱責**」。
-3. 第一版關卡：序章蒙召跟隨＋會堂驅魔＋西滿家＋傍晚門前；**不納入谷 1:35-45**。
+1. 驅魔終結：主角用叱責／禱告／見證壓低盤據並保護被附的人；盤據最低為 1、永不歸零；`hold <= hold_yield`（預設 6）後進入耶穌終局，該終局即係驅魔本身（谷 1:25-26）；其後才 `Victory`；主角永不自行驅魔。
+2. 指令顯示名用思高「**叱責**」；強化技能顯示名「堅定叱責」；日誌恰好為「你叱責邪魔。（盤據 -N）」。
+3. 第一版關卡：序章蒙召跟隨（必經）＋會堂驅魔＋西滿家＋傍晚門前（必做、無戰鬥）；**不納入谷 1:35-45**。傍晚完成 `quest_door_healings` 後跟隨程度 3→4。
 4. 美術來源：角色為 AI 卡通（須人手核對鐵規）；地圖與 UI 用 CC0。
 5. 音樂：CC0，無人聲。
+6. 會堂戰允許重玩，但不發額外獎勵。
 
 ### 19.2 仍為建議，待批（非「要批准例外」）
 
-1. 具體數值預設（安定 20、專注上限 5／進場 3、會堂盤據 24／門檻 0／擾亂 4／抗拒 2、叱責 base 4、各加成與減傷、12 回合上限、逃離成功率公式）。
+1. 其餘具體數值預設（安定 20、專注上限 5／進場 3、會堂盤據 24、擾亂 4、抗拒 2、叱責 base 4、各加成與減傷、12 回合上限、逃離成功率公式）。`hold_yield = 6` 已按 GDD §15.2 納入本規格。
 2. 資源命名用「心靈安定」「盤據」「專注」，介面不出現 HP／血量。
-3. 跟隨程度開場為 1，本章封頂 3；獎勵由任務結算去重；戰鬥本身不直接加跟隨程度。
-4. 技能解鎖表細則與「護持叱責」數值（名稱與「非驅魔術」原則已批）。
+3. 跟隨程度開場為 1；獎勵由任務結算去重；戰鬥本身不直接加跟隨程度。
+4. `serve_care` 服事效率的具體數值。
 5. 第一版不提供戰鬥中存檔；重新載入視同撤退且不發獎勵。
 6. 技術託管、Godot 版本釘選、測試框架等見 [MGRPG-04-Godot實作交接.md](./MGRPG-04-Godot實作交接.md) 第 10 節。
 
@@ -580,36 +583,40 @@ composure = max(0, composure - incoming)
 |---|---|---|
 | 邪魔 | `unclean_spirit` | 遊戲內必須用「邪魔」；設計對照最初「污靈」 |
 | 心靈安定 | `composure` | 非 HP |
-| 盤據 | `hold` | 降至門檻後交耶穌一句話，不是玩家驅離 |
-| 盤據門檻 | `release_threshold` | 預設 0 |
+| 盤據 | `hold` | 玩家只可壓低；最低 1，永不歸零 |
+| 壓低線 | `hold_yield` | 預設 6；`hold <= hold_yield` 觸發耶穌終局 |
 | 擾亂 | `turmoil` | 敵方行動 |
 | 抗拒 | `resist` | 減低叱責減盤據效果 |
 | 專注 | `focus` | 禱告消耗 |
 | 跟隨程度 | `follow_level` | 非 XP 等級 |
-| 叱責 | `rebuke` | 玩家指令；耶穌完成驅魔的動詞同樣是「叱責」（谷 1:25），但驅魔權屬耶穌 |
+| 叱責 | `rebuke` | 經文與玩家指令均用「叱責」；驅魔權屬耶穌。日誌：「你叱責邪魔。（盤據 -N）」 |
 | 禱告／呼求 | `pray` | |
 | 見證 | `witness` | |
 | 堅守／逃離 | `stand` / `flee` | 同一指令入口的兩個子選 |
-| 護持叱責 | `rebuke_protect` | 強化護人與減盤據，不是驅魔術 |
+| 堅定叱責 | `rebuke_firm` | 強化護人與減盤據，不是驅魔術 |
 | 耶穌一句話 | `JesusWord` | 不可操作敘事相位 |
 
 ---
 
-## 21. 與 PR #19 GDD／美術規範的對齊
+## 21. 與 PR #19 GDD §15.2 的對齊（對照 commit `c92240f`）
 
-本分支不修改 PR #19 的 `GDD.md`、`ART-SPEC.md`。Jessie 2026-12-02 已批事項，用以統一先前 GDD 第 13、15 節列出的差異如下。
+本分支不修改 PR #19 的 `GDD.md`、`ART-SPEC.md`。專案經理 Bot 指定以 GDD v0.2 **第 15.2 節十四項清單為準**，本規格已全部對齊如下。
 
-| 項目 | 本規格（已跟 Jessie 已批） | PR #19 GDD 草案（撰寫時尚未收到此批） | 說明 |
-|---|---|---|---|
-| 指令用字 | 叱責 | 建議用叱責，當時仍討論舊用字或改名勸止 | 已統一為叱責 |
-| 玩家叱責有冇效 | 減盤據、護住那人；唔完成驅魔 | 當時建議谷 1 章內無效或改名勸止 | 以 Jessie 已批為準：有效但非驅魔 |
-| 驅魔由誰完成 | 盤據達門檻 → 耶穌一句話（谷 1:25-26） | 耶穌必定叱責；玩家只影響成長 | 終局已對齊（皆歸耶穌）；過程仍保留盤據條，與 GDD「只有信心／會眾平安、無盤據」不同，以 Jessie 已批「減盤據至門檻」為準 |
-| 失敗 | 安定為 0 則退回再禱告；逾時亦撤退 | 當時建議無失敗、達上限仍推進至耶穌 | **仍待批／待 GDD 修訂對齊**；本規格暫維持可撤退，以免把「未護住場面」做成必勝 |
-| 關 3 傍晚門前 | 第一版納入；無回合制戰鬥 | 當時標可選；無回合制戰鬥 | 納入已批；「無戰鬥」一致 |
-| 谷 1:35-45 | 不納入 | 草案已列範圍外 | 一致 |
-| 序章蒙召 | 納入，無戰鬥 | 併入關 1 | 一致 |
-| 西滿家 | 無戰鬥 | 無戰鬥 | 一致 |
-| 美術／音樂 | 角色 AI 卡通；地圖與 UI 為 CC0；音樂 CC0、無人聲 | 當時待批，建議方向相同 | 已批；請文件 Bot 於 #19 補記，本分支不改該兩檔 |
-| 技能名 | 戰鬥指令用本表；服事／引導人群屬 GDD | GDD 另有靜默祈禱、守護、服事、引導人群；當時寫谷 1 章不解鎖叱責 | 戰鬥指令已批含叱責；世界技能仍以 GDD 為準 |
+| # | §15.2 要求 | 本規格狀態 |
+|---|---|---|
+| 1 | 顯示名統一「叱責」「堅定叱責」；識別碼可沿用 `rebuke` | **已對齊**：指令與用語表、技能表均用「叱責」「堅定叱責」（`rebuke`／`rebuke_firm`） |
+| 2 | 盤據最低 1、永不歸零；新增 `hold_yield`（預設 6）；`hold <= hold_yield` → 耶穌終局 → `Victory` | **已對齊**：公式 `hold = max(1, …)`；`hold_yield` 預設 6；狀態機經 `JesusWord` 才勝利 |
+| 3 | 盤據只係被壓低；驅離只由耶穌終局完成 | **已對齊** |
+| 4 | 會堂戰耶穌終局必定發生，並且係驅魔本身（谷 1:25-26） | **已對齊**：`jesus_completes_exorcism` 必須 true；`JesusWord` 即驅魔，不是勝利後附加 |
+| 5 | 「驅魔由耶穌一句話完成；玩家指令只壓低盤據」 | **已對齊**（第 3、13 節） |
+| 6 | 日誌恰好為「你叱責邪魔。（盤據 -N）」；唔用「奉主的名」；唔寫「驅離」 | **已對齊**（第 8.1 節、AC-03／AC-18） |
+| 7 | 以到達壓低線→耶穌終局為勝；演練改到壓低線為止；測試期望值重鎖 | **已對齊**（第 16 節演練第 7 回合盤據 2 ≤ 6；AC-09／AC-20／AC-24） |
+| 8 | 關 3 第一版必做、無回合制戰鬥 | **已對齊** |
+| 9 | `quest_door_healings` +1 → `follow_level` 4；奇蹟 `healings_at_the_door` | **已對齊**（第 11、15.4 節、AC-25） |
+| 10 | 序章召叫為必經一幕；`follow_level` 開場 1；任務 `quest_prologue_call` | **已對齊**（第 11、15.1 節）；教訓 ID 用 GDD 的 `call_by_the_sea` |
+| 11 | 勝利文案「邪魔出去了」；逾時文案改「還沒等到平靜」類 | **已對齊**（第 10 節、AC-11／AC-18） |
+| 12 | （建議）補 `serve_*`「服事」技能 | **已對齊**：新增 `serve_care`（關 2、3 服事效率；具體數值仍待批） |
+| 13 | 請決定重玩會堂戰 | **已定並寫入**：允許重玩，不發額外獎勵（第 11 節、AC-12） |
+| 14 | 交接文件同步：加壓低線欄位、耶穌終局必經；`rebuke` 識別碼保留，顯示字用「叱責」 | **已對齊**：見 [MGRPG-04-Godot實作交接.md](./MGRPG-04-Godot實作交接.md) |
 
-文件 Bot 可按上述已批項修訂 GDD 第 8、13、15 節；開發 Bot 不在本 PR 直接改 GDD。
+其餘仍待批者見第 19.2 節（安定／擾亂等數字、服事效率、託管與 Godot 版本釘選等）。失敗／撤退規則與 GDD v0.2 §8.6 已一致（安定 0、逃離、12 回合逾時均可撤退，無死亡）。

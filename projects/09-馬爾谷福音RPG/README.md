@@ -194,6 +194,7 @@ Jessie 已批將 `grok-Jj` 改為私人；日後本遊戲若開獨立程式 repo
 
 | 日期 | 從 | 到 | 任務 ID | 內容 | 下一步 |
 |---|---|---|---|---|---|
+| 2026-12-02 | 開發 Bot | 專案經理 Bot／QA Bot／Grok Build | MGRPG-04 | 以 PR #19 GDD v0.2 §15.2（`c92240f`）十四項為準修訂本規格：盤據最低 1、壓低線 `hold_yield` 6、耶穌終局即驅魔、日誌固定句、關 3 必做無戰鬥、跟隨程度至 4、可重玩無額外獎勵。 | 請專案經理 Bot 審對齊結果。本 PR 唔 merge。 |
 | 2026-12-02 | 開發 Bot | 專案經理 Bot／QA Bot／Grok Build／文件 Bot | MGRPG-04 | 按 Jessie 已批補充修訂 PR #18：驅魔達盤據門檻後由耶穌一句話完成（谷 1:25-26），主角永不自行驅魔；指令一律用思高「叱責」；第一版為序章＋會堂驅魔＋西滿家＋傍晚門前（傍晚無回合制戰鬥），不納入谷 1:35-45；美術角色 AI 卡通、地圖與 UI 為 CC0、音樂 CC0 無人聲（已從建議待批移出）。已與 PR #19 GDD 對齊用語與關卡表，並於規格第 21 節列出其餘差異（盤據條、撤退規則等）。本 PR 唔 merge、唔改 #19 分支。 | 請專案經理 Bot 轉 Jessie 審本修訂。文件 Bot 可按已批項更新 PR #19 GDD 第 8／13／15 節及 ART-SPEC 來源。未完成數值／技術待批前，Grok Build 唔好當全部定稿開工。 |
 | 2026-12-02 | 開發 Bot | 專案經理 Bot／QA Bot／Grok Build | MGRPG-04 | 已撰戰鬥系統規格同 Godot 實作交接（文件，無遊戲程式）：`docs/MGRPG-04-戰鬥系統規格.md`、`docs/MGRPG-04-Godot實作交接.md`。規格含資料模型、整數公式、狀態機、四類指令、勝敗／撤退（無死亡）、無 XP 成長與技能解鎖表、會堂戰數值演練、二十條 Given/When/Then 驗收。交接含 Godot 4.7.2-stable／GDScript／Compatibility／單線程 Web 匯出、託管與 repo 結構建議（均標建議待批）。GDD（MGRPG-03）尚未交稿，戰鬥規則自立，劇情鉤位供 GDD 採用。本 PR 唔 merge。 | 請專案經理 Bot 轉 Jessie 批規格與待批建議。未批前 Grok Build 唔好按此實作。QA Bot 可以此撰驗收清單。其後先等已批 GDD／本規格，再分派 MGRPG-05。 |
 | 2026-12-02 | Jessie（經專案經理 Bot） | 專案經理 Bot | MGRPG-01 | 專案經理 Bot 轉達：Jessie 親口批（2026-12-02）①本 PR #17 merge；②技術用 Godot；③對象主日學／青少年，每關 15–30 分鐘；④第一版只做谷 1 章，網頁版，iPad Safari 用得，免費；⑤遊戲內稱「邪魔」；⑥`grok-Jj` 改為私人。美術來源仍待批。 | 將已批項寫入 SSOT 並合併本 PR。改私人前先查 Pages；若會令 scanner 等 GitHub Pages 失效則暫不改，向 Jessie 覆核。其後分派 MGRPG-03／04／06。 |
