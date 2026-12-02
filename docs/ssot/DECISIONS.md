@@ -4,6 +4,8 @@ Jessie 審批狀態：待審批 / 已批准 / 已否決
 
 | 日期 | 決定 | 提出者 | Jessie 審批狀態 | 理由 |
 |---|---|---|---|---|
+| 2026-12-02 | 馬爾谷福音 RPG 戰鬥狀態「N 個完整回合」計法（MGRPG-04）：由施加後的下一回合開始計算，施加當回合唔計入。例如第 3 回合用見證，`witness_blessing`（1 個完整回合）喺第 4 回合生效；`resistance_down`（2 個完整回合）喺第 4、第 5 回合生效，第 5 回合結束到期。與開發 Bot 遊戲 repo `mark-gospel-rpg` PR #1 實作一致。已寫入規格第 6 節。按此核對第 16 節全表：第 4 行見證加持 +2 正確，第 7 回合仍為抗拒 2、delta 5／盤據 4，各行數值無需改動。 | 專案經理 Bot | 專案經理 Bot 定（2026-12-02）；非 Jessie 親批 | 用以釐清第 16 節演練同狀態持續嘅對讀，並與遊戲實作一致。 |
+| 2026-12-02 | 馬爾谷福音 RPG 戰鬥規格（MGRPG-04）第 16 節設計用數值演練第 7 回合，以第 6 節狀態規則為準，改正為 delta 5／盤據 4（原表誤寫 delta 7／盤據 2）。原因：第 3 回合施加的 `resistance_down`（持續 2 個完整回合，由下一回合起計，即第 4、第 5 回合生效）已於第 5 回合結束到期，第 7 回合抗拒回復為 2；delta = 4+1+4+0-2-2 = 5，盤據 `max(1, 9-5) = 4`，仍 ≤ `hold_yield` 6，達壓低線，不進入敵方第 7 回合。同期更正第 16 節表後段落、AC-20、第 21.1 節第 7 項、交接文件同一期望值，以及 GDD 第 8.3 節示例。第 1–6 回合列數值不改。 | 專案經理 Bot | 專案經理 Bot 定（2026-12-02）；非 Jessie 親批 | 規格寫明以第 6 節為準；第 16 節只係鎖定測試期望值的設計演練。 |
 | 2026-12-02 | 馬爾谷福音 RPG 託管改用公開成品 repo＋GitHub Pages：官方 Godot Web `.wasm` 約 37.7 MiB，超過 Cloudflare 免費方案單檔 25 MiB 限制，故取代先前 Cloudflare 託管方案。原始碼留在私人 repo `mark-gospel-rpg`；砌好嘅網頁版成品放入公開 repo `mark-gospel-rpg-web`（https://github.com/jessiechanchocoholic-web/mark-gospel-rpg-web），以 GitHub Pages 免費上線。每次上線須 Jessie 親口批；尚未開 Pages（等第一個成品經 QA／安全／Jessie 批）。唔設 CI 自動部署。Grok Build 唔好碰託管。 | 專案經理 Bot（轉達 Jessie 親口批，t355s1828） | 已批准 | 2026-12-02 Jessie 親口批。此決定取代 t353s1817 的 Cloudflare 免費託管意向。 |
 | 2026-12-02 | 馬爾谷福音 RPG 片尾必須標示「AI 生成」；接受 AI 圖可能冇版權保護。 | 專案經理 Bot（轉達 Jessie 親口批，t353s1817） | 已批准 | 2026-12-02 Jessie 親口批。 |
 | 2026-12-02 | 遊戲程式 repo 用免費 GitHub 私人庫；唔設自動上線／唔設 CI 自動部署；每次發佈須 Jessie 親口批。託管意向用 Cloudflare 免費方案，整合等有可玩程式後先做。 | 專案經理 Bot（轉達 Jessie 親口批，t353s1817） | 已批准 | 2026-12-02 Jessie 親口批。 |
