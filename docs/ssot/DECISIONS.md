@@ -4,6 +4,7 @@ Jessie 審批狀態：待審批 / 已批准 / 已否決
 
 | 日期 | 決定 | 提出者 | Jessie 審批狀態 | 理由 |
 |---|---|---|---|---|
+| 2026-12-02 | 馬爾谷福音 RPG 託管改用公開成品 repo＋GitHub Pages：官方 Godot Web `.wasm` 約 37.7 MiB，超過 Cloudflare 免費方案單檔 25 MiB 限制，故取代先前 Cloudflare 託管方案。原始碼留在私人 repo `mark-gospel-rpg`；砌好嘅網頁版成品放入公開 repo `mark-gospel-rpg-web`（https://github.com/jessiechanchocoholic-web/mark-gospel-rpg-web），以 GitHub Pages 免費上線。每次上線須 Jessie 親口批；尚未開 Pages（等第一個成品經 QA／安全／Jessie 批）。唔設 CI 自動部署。Grok Build 唔好碰託管。 | 專案經理 Bot（轉達 Jessie 親口批，t355s1828） | 已批准 | 2026-12-02 Jessie 親口批。此決定取代 t353s1817 的 Cloudflare 免費託管意向。 |
 | 2026-12-02 | 馬爾谷福音 RPG 片尾必須標示「AI 生成」；接受 AI 圖可能冇版權保護。 | 專案經理 Bot（轉達 Jessie 親口批，t353s1817） | 已批准 | 2026-12-02 Jessie 親口批。 |
 | 2026-12-02 | 遊戲程式 repo 用免費 GitHub 私人庫；唔設自動上線／唔設 CI 自動部署；每次發佈須 Jessie 親口批。託管意向用 Cloudflare 免費方案，整合等有可玩程式後先做。 | 專案經理 Bot（轉達 Jessie 親口批，t353s1817） | 已批准 | 2026-12-02 Jessie 親口批。 |
 | 2026-12-02 | Grok Build 只可用 Jessie 親手建立、只授權遊戲 repo `mark-gospel-rpg` 的 fine-grained personal access token（Repository permissions：Contents Read and write、Pull requests Read and write；Metadata 自動）。由 Jessie 親手建立／撤銷。 | 專案經理 Bot（轉達 Jessie 親口批，t353s1817） | 已批准 | 2026-12-02 Jessie 親口批。鎖匙唔好貼入任何聊天。 |
