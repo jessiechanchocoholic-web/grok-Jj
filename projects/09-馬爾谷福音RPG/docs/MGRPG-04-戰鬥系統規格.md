@@ -9,7 +9,7 @@
   - 專案計劃：[../README.md](../README.md)
   - Godot 實作交接：[MGRPG-04-Godot實作交接.md](./MGRPG-04-Godot實作交接.md)
   - 已批決定：[../../../docs/ssot/DECISIONS.md](../../../docs/ssot/DECISIONS.md)
-  - GDD／美術規範／祈禱文見同 repo [PR #19](https://github.com/jessiechanchocoholic-web/grok-Jj/pull/19) GDD v0.3（commit `5807a38`；由文件 Bot 維護，本分支不修改該等檔案）。祈禱文只可用 [PRAYERS.md](https://github.com/jessiechanchocoholic-web/grok-Jj/blob/5807a38bf03908cbe3f0c897fd110922ced364a5/projects/09-%E9%A6%AC%E7%88%BE%E8%B0%B7%E7%A6%8F%E9%9F%B3RPG/docs/PRAYERS.md)（合入後為同目錄 `./PRAYERS.md`）。對齊說明見第 21 節。
+  - GDD／美術規範／祈禱文見同 repo [PR #19](https://github.com/jessiechanchocoholic-web/grok-Jj/pull/19) GDD v0.3（commit `5807a38`；由文件 Bot 維護，本分支不修改該等檔案）。祈禱文只可用 [PRAYERS.md](./PRAYERS.md)（合入後為同目錄 `./PRAYERS.md`）。對齊說明見第 21 節。
 
 ---
 
@@ -257,7 +257,7 @@ composure = min(composure_max, composure + heal)
 
 禱告本身唔完成驅魔。若因其他狀態令 `hold` 已在壓低線或以下（正常不應發生），同樣轉 `JesusWord`。
 
-**祈禱文**：第一版「禱告／呼求」只係玩家祈禱動作，**介面唔顯示正式禱文**。如日後要顯示（例如「天主經」），**只可用** [PRAYERS.md](https://github.com/jessiechanchocoholic-web/grok-Jj/blob/5807a38bf03908cbe3f0c897fd110922ced364a5/projects/09-%E9%A6%AC%E7%88%BE%E8%B0%B7%E7%A6%8F%E9%9F%B3RPG/docs/PRAYERS.md)（PR #19，GDD v0.3；合入後為同目錄 `./PRAYERS.md`），**不可另寫或憑記憶撰寫**。該檔待 QA 核對後方可放入遊戲。本規格唔抄錄禱文正文。
+**祈禱文**：第一版「禱告／呼求」只係玩家祈禱動作，**介面唔顯示正式禱文**。如日後要顯示（例如「天主經」），**只可用** [PRAYERS.md](./PRAYERS.md)（PR #19，GDD v0.3；合入後為同目錄 `./PRAYERS.md`），**不可另寫或憑記憶撰寫**。該檔待 QA 核對後方可放入遊戲。本規格唔抄錄禱文正文。
 
 ### 8.3 見證（`witness`）
 
@@ -570,7 +570,7 @@ composure = max(0, composure - incoming)
 5. 音樂：CC0，無人聲。
 6. 會堂戰允許重玩，但不發額外獎勵；**唔設練習戰**。
 7. 序章呈現：谷 1:17 原文＋原創旁白「這句話，你也聽見了。」（旁白唔係耶穌講）。
-8. 祈禱文如顯示，只可用 [PRAYERS.md](https://github.com/jessiechanchocoholic-web/grok-Jj/blob/5807a38bf03908cbe3f0c897fd110922ced364a5/projects/09-%E9%A6%AC%E7%88%BE%E8%B0%B7%E7%A6%8F%E9%9F%B3RPG/docs/PRAYERS.md)（待 QA 核對）；第一版介面唔顯示正式禱文。
+8. 祈禱文如顯示，只可用 [PRAYERS.md](./PRAYERS.md)（待 QA 核對）；第一版介面唔顯示正式禱文。
 9. `guarding`（護持）只減輕玩家受到的擾亂；被附者冇數值、唔係目標。
 
 ### 19.2 專案經理 Bot 定，試玩後可調
@@ -614,7 +614,7 @@ composure = max(0, composure - incoming)
 | 專注 | `focus` | 禱告消耗 |
 | 跟隨程度 | `follow_level` | 非 XP 等級 |
 | 叱責 | `rebuke` | 經文與玩家指令均用「叱責」；驅魔權屬耶穌。日誌：「你叱責邪魔。（盤據 -N）」 |
-| 禱告／呼求 | `pray` | 第一版唔顯示正式禱文；如顯示，只可用 [PRAYERS.md](https://github.com/jessiechanchocoholic-web/grok-Jj/blob/5807a38bf03908cbe3f0c897fd110922ced364a5/projects/09-%E9%A6%AC%E7%88%BE%E8%B0%B7%E7%A6%8F%E9%9F%B3RPG/docs/PRAYERS.md)（待 QA 核對） |
+| 禱告／呼求 | `pray` | 第一版唔顯示正式禱文；如顯示，只可用 [PRAYERS.md](./PRAYERS.md)（待 QA 核對） |
 | 見證 | `witness` | |
 | 堅守／逃離 | `stand` / `flee` | 同一指令入口的兩個子選 |
 | 堅定叱責 | `rebuke_firm` | 強化壓低盤據，並加強減輕玩家所受擾亂；不是驅魔術，亦唔為被附者加數值 |
@@ -654,6 +654,6 @@ composure = max(0, composure - incoming)
 | 2 | 明確寫「唔設練習戰」 | **已對齊**（第 10、12、16、17 節、AC-12）。第 16 節只係設計用數值演練 |
 | 3 | 序章呈現＝谷 1:17 原文＋原創旁白「這句話，你也聽見了。」（旁白唔係耶穌講） | **已對齊**（第 15.1 節，同 GDD 7.2） |
 | 4 | 第 21 節註明對照 GDD v0.3（§15.2 編號保留） | **已對齊**（本節標題） |
-| 5 | 如顯示祈禱文，只可用 [PRAYERS.md](https://github.com/jessiechanchocoholic-web/grok-Jj/blob/5807a38bf03908cbe3f0c897fd110922ced364a5/projects/09-%E9%A6%AC%E7%88%BE%E8%B0%B7%E7%A6%8F%E9%9F%B3RPG/docs/PRAYERS.md)（待 QA 核對） | **已對齊**（第 8.2 節、用語表）。第一版唔顯示正式禱文；本規格唔另寫禱文 |
+| 5 | 如顯示祈禱文，只可用 [PRAYERS.md](./PRAYERS.md)（待 QA 核對） | **已對齊**（第 8.2 節、用語表）。第一版唔顯示正式禱文；本規格唔另寫禱文 |
 
 失敗／撤退規則與 GDD v0.3 §8.6 已一致（安定 0、逃離、12 回合逾時均可撤退，無死亡；允許重玩無額外獎勵；唔設練習戰）。仍待 Jessie 批者見第 19.3 節（Godot 版本釘選、GDScript／Compatibility、Web 單執行緒、Cloudflare Pages、獨立私人遊戲 repo、GUT／CI）。

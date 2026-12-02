@@ -7,7 +7,7 @@
 - **必讀規格**：[MGRPG-04-戰鬥系統規格.md](./MGRPG-04-戰鬥系統規格.md)
 - **專案計劃**：[../README.md](../README.md)
 
-本文件技術選項（精確版本號、託管位置、測試框架、資料夾是否獨立 repo）仍標 **待 Jessie 批**。下列已批，唔好重問：引擎用 Godot；第一版網頁、iPad Safari、免費；遊戲程式 repo 必須私人並須 Jessie 親口批准先開；驅魔由耶穌一句話完成（玩家永不自行驅魔；盤據最低 1，壓低線 `hold_yield` 預設 6）；指令顯示名「叱責」，日誌「你叱責邪魔。（盤據 -N）」；第一版為序章＋會堂驅魔＋西滿家＋傍晚門前，不納入谷 1:35-45；**角色為 AI 卡通**（人手核對鐵規）；**地圖與 UI 用 CC0**；**音樂為 CC0、無人聲**。唔設練習戰；第 16 節只係設計用數值演練。祈禱文如顯示，只可用 PR #19 的 [PRAYERS.md](https://github.com/jessiechanchocoholic-web/grok-Jj/blob/5807a38bf03908cbe3f0c897fd110922ced364a5/projects/09-%E9%A6%AC%E7%88%BE%E8%B0%B7%E7%A6%8F%E9%9F%B3RPG/docs/PRAYERS.md)（待 QA 核對）。`guarding` 只減輕玩家受到的擾亂。
+本文件技術選項（精確版本號、託管位置、測試框架、資料夾是否獨立 repo）仍標 **待 Jessie 批**。下列已批，唔好重問：引擎用 Godot；第一版網頁、iPad Safari、免費；遊戲程式 repo 必須私人並須 Jessie 親口批准先開；驅魔由耶穌一句話完成（玩家永不自行驅魔；盤據最低 1，壓低線 `hold_yield` 預設 6）；指令顯示名「叱責」，日誌「你叱責邪魔。（盤據 -N）」；第一版為序章＋會堂驅魔＋西滿家＋傍晚門前，不納入谷 1:35-45；**角色為 AI 卡通**（人手核對鐵規）；**地圖與 UI 用 CC0**；**音樂為 CC0、無人聲**。唔設練習戰；第 16 節只係設計用數值演練。祈禱文如顯示，只可用 PR #19 的 [PRAYERS.md](./PRAYERS.md)（待 QA 核對）。`guarding` 只減輕玩家受到的擾亂。
 
 Grok Build 請等 Jessie 批核本規格與 GDD、並經專案經理 Bot 分派 MGRPG-05 後先寫程式。產出須經 QA Bot／安全 Bot 審核，未經 Jessie 批准唔好 merge、唔好公開部署。
 
@@ -254,7 +254,7 @@ RewardService.apply_first_clear(progress, encounter_id, quest_id) -> Dictionary
 
 `data/skills/unlocks.json` 按規格第 12 節列出條件（`min_follow_level`、`required_miracle_prefix`、`required_quest_ids`、`any_miracle` 等）。載入時須驗證：`display_name` 含「邪魔」當且僅當該檔是 spirit；不准出現 `xp`、`hp` 欄位（CI 可用簡單 JSON 檢查）。
 
-經文句子（若日後要顯示）另放 `data/scripture/`，未審批／未核對的句子唔好進正式包。章節引用可先寫。**祈禱文**如顯示，只可從 [PRAYERS.md](https://github.com/jessiechanchocoholic-web/grok-Jj/blob/5807a38bf03908cbe3f0c897fd110922ced364a5/projects/09-%E9%A6%AC%E7%88%BE%E8%B0%B7%E7%A6%8F%E9%9F%B3RPG/docs/PRAYERS.md)（PR #19，待 QA 核對）複製到 `data/prayers/`，**不可另寫或憑記憶撰寫**。
+經文句子（若日後要顯示）另放 `data/scripture/`，未審批／未核對的句子唔好進正式包。章節引用可先寫。**祈禱文**如顯示，只可從 [PRAYERS.md](./PRAYERS.md)（PR #19，待 QA 核對）複製到 `data/prayers/`，**不可另寫或憑記憶撰寫**。
 
 ---
 
@@ -317,7 +317,7 @@ CI 必須跑 headless 測試；測試失敗則唔出 Web artifact。
 - 角色 AI 卡通；地圖與 UI 為 CC0；音樂 CC0、無人聲
 - 會堂戰允許重玩、不發額外獎勵；**唔設練習戰**
 - 序章呈現：谷 1:17 原文＋原創旁白「這句話，你也聽見了。」（旁白唔係耶穌講）
-- 祈禱文如顯示，只可用 [PRAYERS.md](https://github.com/jessiechanchocoholic-web/grok-Jj/blob/5807a38bf03908cbe3f0c897fd110922ced364a5/projects/09-%E9%A6%AC%E7%88%BE%E8%B0%B7%E7%A6%8F%E9%9F%B3RPG/docs/PRAYERS.md)（待 QA 核對）
+- 祈禱文如顯示，只可用 [PRAYERS.md](./PRAYERS.md)（待 QA 核對）
 - `guarding` 只減輕玩家受到的擾亂；被附者冇數值、唔係目標
 
 ### 10.2 專案經理 Bot 定，試玩後可調
