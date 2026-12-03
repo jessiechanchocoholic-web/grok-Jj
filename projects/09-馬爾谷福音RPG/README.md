@@ -7,7 +7,7 @@
 - **編號**：`main` 現有專案為 01–07。未合併的 [PR #10](https://github.com/jessiechanchocoholic-web/grok-Jj/pull/10) 已預留 08 給「教理講授資料搜尋器」，故本專案用 09，避免撞號。
 - **遊戲程式 repo**：已開私人 repo [`jessiechanchocoholic-web/mark-gospel-rpg`](https://github.com/jessiechanchocoholic-web/mark-gospel-rpg)（2026-12-02 Jessie 親口批）。只可開 PR，唔可自行 merge；每次發佈須 Jessie 親批。設計文件仍以本資料夾為準。
 - **網頁成品 repo**：已開公開 repo [`jessiechanchocoholic-web/mark-gospel-rpg-web`](https://github.com/jessiechanchocoholic-web/mark-gospel-rpg-web)（Jessie 親口批 t355s1828 開庫、t364s1860 開 Pages）。只放砌好嘅網頁版成品；每次上線須 Jessie 親批。
-- **試玩網址**：https://jessiechanchocoholic-web.github.io/mark-gospel-rpg-web/ （2026-12-02 Jessie 親口批開設；2026-12-03 03:28 HKT Jessie 親口批更新）。本版來源 `mark-gospel-rpg` `c8e99ac7ad4c9122a481c64e12f36358ffc2d9f9`（PR #4 squash merge，內容 head `4cd316208550238b2668159b34e0e04c2a5d2ad4`），成品 commit `1f2006cdf7d66f7020d9383c0075e510fad576ba`（2026-12-03 03:32 HKT），Godot 4.7.2-stable 單執行緒 Web export。
+- **試玩網址**：https://jessiechanchocoholic-web.github.io/mark-gospel-rpg-web/ （2026-12-02 Jessie 親口批開設；2026-12-03 08:07 HKT Jessie 親口批再更新）。本版來源 `mark-gospel-rpg` `56618a461553815977e87f1478a0eca17e45f30d`（PR #5 squash merge，內容 head `dd00baac7863a74dcd635eabd73de18b1ba6cfaf`），成品 commit `af1face8772521b2a559197f5ab1d9bffc265eef`（2026-12-03 08:10 HKT），Godot 4.7.2-stable 單執行緒 Web export。
 - **設計文件**：戰鬥系統規格（MGRPG-04）見 [docs/MGRPG-04-戰鬥系統規格.md](./docs/MGRPG-04-戰鬥系統規格.md)；Godot 實作交接見 [docs/MGRPG-04-Godot實作交接.md](./docs/MGRPG-04-Godot實作交接.md)。已對齊 [PR #19](https://github.com/jessiechanchocoholic-web/grok-Jj/pull/19) GDD v0.3（commit `5807a38`）。Jessie 已批戰鬥終結、指令「叱責」、第一版三關＋序章、美術／音樂來源。數值／介面／服事效率／戰中不存檔／1280×800／首次輕觸解鎖音訊為「專案經理 Bot 定，試玩後可調」。獨立私人遊戲 repo 已開（見上行）。Godot 版本、GDScript、Compatibility、Web 單執行緒、GUT／CI 仍待 Jessie 批。託管已改為公開成品 repo＋GitHub Pages（t355s1828；取代 Cloudflare 方案）；Pages 尚未開設，等第一個成品經 QA／安全／Jessie 批。GDD／美術規範／PRAYERS.md 由文件 Bot 於 PR #19 提交，本分支不修改該等檔案。
 
 ---
@@ -88,9 +88,11 @@
 
 已批准：對象為 **主日學／青少年**，每關約 **15–30 分鐘**。美術偏兒童卡通，用詞淺白（青少年可用稍成熟嘅插畫或動畫風，仍絕對唔出真人樣）。
 
-### 4.3 平台（2026-12-02 Jessie 親口批）
+### 4.3 平台（2026-12-02 Jessie 親口批；2026-12-03 擴充）
 
 已批准：第一版做 **網頁版**，並確保 **iPad Safari 用得**。
+
+**2026-12-03 更新（Jessie 親口批，2026-12-03 08:07 HKT，專案經理 Bot 轉達）**：平台要求由「只確保 iPad Safari」擴到：手機亦要盡量全螢幕、字要睇得清。Jessie 原話：2026-12-03 06:58 HKT「我想手機都開到最大畫面，咁就可以俾啲青少年係手機玩」；07:14 HKT「因為啲字太小，想睇清楚」。
 
 ### 4.4 劇情範圍（2026-12-02 Jessie 親口批；同日補充關卡）
 
@@ -135,6 +137,8 @@ Jessie 已批將 `grok-Jj` 改為私人；日後本遊戲若開獨立程式 repo
 
 **2026-12-03 更新（Jessie 親口批，2026-12-03 03:28 HKT，專案經理 Bot 轉達）**：已 squash merge `mark-gospel-rpg` PR #4（C2，谷 3:7–4:41）為 `c8e99ac7ad4c9122a481c64e12f36358ffc2d9f9`（內容 head `4cd31620`），並更新試玩網址。本版成品 `1f2006cdf7d66f7020d9383c0075e510fad576ba`（2026-12-03 03:32 HKT，Godot 4.7.2 單執行緒 Web）。試玩：https://jessiechanchocoholic-web.github.io/mark-gospel-rpg-web/ 。QA 有條件 PASS、安全通過（低風險）。唔設 CI 自動部署；其後每次上線仍須親批。
 
+**2026-12-03 更新（Jessie 親口批，2026-12-03 08:07 HKT，專案經理 Bot 轉達）**：已 squash merge `mark-gospel-rpg` PR #5（手機版面貼邊並放大字級）為 `56618a461553815977e87f1478a0eca17e45f30d`（內容 head `dd00baac`），並更新試玩網址。本版成品 `af1face8772521b2a559197f5ab1d9bffc265eef`（2026-12-03 08:10 HKT，Godot 4.7.2 單執行緒 Web）。試玩：https://jessiechanchocoholic-web.github.io/mark-gospel-rpg-web/ 。平台要求由「只確保 iPad Safari」擴到手機亦要盡量全螢幕、字要睇得清。唔設 CI 自動部署；其後每次上線仍須親批。
+
 
 ---
 
@@ -144,7 +148,7 @@ Jessie 已批將 `grok-Jj` 改為私人；日後本遊戲若開獨立程式 repo
 |---|---|---|---|---|
 | **M0** | 設計文件 | 遊戲設計文件（GDD）：世界、主角、核心循環、任務結構、耶穌出場方式、尊重規範、用語表 | Jessie 經專案經理 Bot 批核 GDD | 本計劃已批；技術 Godot、對象、平台、谷 1 章範圍、稱呼「邪魔」、美術／音樂來源（4.5）已批 |
 | **M1** | 戰鬥系統規格 | 指令（叱責、禱告／呼求、見證、堅守／逃離）效果、勝敗條件、成長／解鎖、對普通人幾乎不戰鬥的實作規則 | 規格可作為開發與 QA 測試依據，並經專案經理 Bot 轉 Jessie 批 | M0；技術已批為 Godot |
-| **M2** | 第一張地圖＋前 2–3 個任務原型 | 可遊玩原型：俯視探索、對話、任務，以及至少一場針對邪魔的回合制戰鬥。Grok Build 按已批設計文件寫程式；開發 Bot 負責整合同 code review 交接；產出經 QA Bot／安全 Bot 審核先可 merge | Jessie 經專案經理 Bot 試玩並給予方向 | M1；技術已批為 Godot、平台已批為網頁／iPad Safari；美術／音樂來源（4.5）已批，素材未到位前可用臨時佔位並標明 |
+| **M2** | 第一張地圖＋前 2–3 個任務原型 | 可遊玩原型：俯視探索、對話、任務，以及至少一場針對邪魔的回合制戰鬥。Grok Build 按已批設計文件寫程式；開發 Bot 負責整合同 code review 交接；產出經 QA Bot／安全 Bot 審核先可 merge | Jessie 經專案經理 Bot 試玩並給予方向 | M1；技術已批為 Godot、平台已批為網頁／iPad Safari（2026-12-03 起另須手機盡量全螢幕、字要睇得清）；美術／音樂來源（4.5）已批，素材未到位前可用臨時佔位並標明 |
 | **M3** | QA | 按規格與鐵規驗收原型（玩法、經文用語、十字架苦像、美術風格、耶穌不可操控、平台基本可用） | QA 報告交專案經理 Bot；阻擋問題已修或已記錄待批例外 | M2 |
 | **M4** | 部署 | 部署檢查清單、發布準備；上線或派發 | **未經 Jessie 親口批准，不得部署或公開發布**。試玩 Pages 已按 t364s1860 開設：https://jessiechanchocoholic-web.github.io/mark-gospel-rpg-web/ （本版 `deefecb`，來源 `6b5e190`） | M3；安全審查完成；第一版免費已批；成品 repo 已開 |
 
