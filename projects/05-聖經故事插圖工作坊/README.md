@@ -38,6 +38,7 @@
 - 2026-10-23：PR #7（`cc1e327`）已合併上線——主日福音預設改為只生「3 張主圖 + 1 張 A4 塗色線稿 + 圖解漫畫」，全面飛走 4 格分鏡圖（每期自動慳 3 張圖 Credits，舊期數已發佈分鏡仍向下相容顯示）；同時強化主圖與圖解漫畫「一擊即中」提示詞（2×2 清晰 4 格、禁止單格重複耶穌/角色、主圖純畫面禁亂碼字、擴充至 27 項常見主日福音人數及道具鎖定）。
 - 2026-10-27：永久規則已寫入本 README 及 grok-Jj SSOT（DECISIONS／STATUS／HANDOFFS）。
 - 2026-10-28：BIBLE-DEV-0x **已完成並上線**——PR #8 已 merge（`82927671`），Jessie 於 Lovable Publish 後，部署 Bot 覆核 `bible.storygenerator.work` 新 bundle（`admin_.sunday-DT71S1u6.js`、`sunday._slug-DhXqdJ6l.js`、`index-DzbZk9jL.js`）已包含 `illustratedComicHidden` 及「唔出／唔匯出」控制。
+- 2026-12-16：BIBLE-NEWS-1216 **進行中**——將《天主教聖經小遊戲》（https://biblegames.jessiechan.workers.dev/?v=2 ）加入本工作室網站（https://bible.storygenerator.work/ ）作「最新消息」。專案經理 Bot 轉達 Jessie 原話：2026-12-16 11:34 HKT：「另外，你幫我去將這遊戲網站加到聖經故事插圖動畫工作室的網站內，作最新消息，你不要用lovable的任何credit」；2026-12-16 11:35 HKT：「叫團隊一起工作」。只在 GitHub 做（repo `jessiechanchocoholic-web/biblestorygenerator`），唔用 Lovable、唔用 Lovable 任何 credit。分工：開發 Bot 改碼並開 PR；QA Bot 同安全 Bot 等 PR 後審；部署 Bot 等 QA、安全通過，而且 Jessie 親口批准先可以部署。**合併同部署都未批。**本項紀錄由文件 Bot 以 PR 提交，唔自行 merge。
 
 ## Facebook 專頁排程（FB-BATCH-1122｜2026-11-22）
 
@@ -120,3 +121,24 @@
 
 - 12/9 構想 B：`/workspace/fb-promo-1209/v2/concept-b-classroom-atmosphere.jpg`
 - 12/17 舊葉瑟樹稿（依 11:1）：`/workspace/fb-batch-2026-11-21/saints/2026-12-17-o-antiphons.jpg`
+
+## 工作室網站「最新消息」加入《天主教聖經小遊戲》（BIBLE-NEWS-1216｜2026-12-16）
+
+### 決定（要求）
+
+- 專案經理 Bot 轉達（2026-12-16）：Jessie 已要求。（呢句係要求開工，**唔係**已批合併或已批部署。）
+- Jessie 原話（2026-12-16 11:34 HKT）：「另外，你幫我去將這遊戲網站加到聖經故事插圖動畫工作室的網站內，作最新消息，你不要用lovable的任何credit」
+- Jessie 原話（2026-12-16 11:35 HKT）：「叫團隊一起工作」
+- 工作室：https://bible.storygenerator.work/ ，repo `jessiechanchocoholic-web/biblestorygenerator`。
+- 遊戲網站：《天主教聖經小遊戲》https://biblegames.jessiechan.workers.dev/?v=2 。
+- 只在 GitHub 做，唔用 Lovable，唔用 Lovable 的任何 credit。
+- 合併同部署都未批。
+- 共用紀錄：`docs/ssot/DECISIONS.md`（2026-12-16 新列）。
+
+### 交接
+
+- 專案經理 Bot → 開發 Bot：喺 GitHub 改 `biblestorygenerator`，將《天主教聖經小遊戲》加入工作室網站作「最新消息」，開 PR。
+- 開發 Bot PR 開好後 → QA Bot、安全 Bot：等 PR 後審查。
+- QA、安全通過後 → 部署 Bot：須 QA、安全通過，**而且 Jessie 親口批准**先可以部署；合併同部署都未批。
+- 文件 Bot → 專案經理 Bot：本紀錄以 PR 提交，唔自行 merge；回報專案經理 Bot。
+- 共用紀錄：`docs/ssot/HANDOFFS.md`、`docs/ssot/STATUS.md`（BIBLE-NEWS-1216）。
