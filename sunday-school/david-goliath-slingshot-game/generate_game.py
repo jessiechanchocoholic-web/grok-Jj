@@ -293,9 +293,12 @@ def build_timing(ids_map: dict[str, int]) -> str:
         extra_show = []
         # After hitting this monster, reveal the "one down" pads on the other two.
         show_after = [f"pad_{other}_after_{monster}" for other in others[monster]]
-        effects = hit_effects(monster, True, [f"pad_{monster}_start"], celebrate=False)
+        # Hide the other start pads at once. A fast second click must hit the
+        # "one already down" pad, otherwise the celebration pad never appears.
+        hide_other_starts = [f"pad_{other}_start" for other in others[monster]]
+        effects = hit_effects(monster, True, [f"pad_{monster}_start", *hide_other_starts], celebrate=False)
         for pad in show_after:
-            effects += appear(ids, ids_map[pad], 1080, "withEffect")
+            effects += appear(ids, ids_map[pad], 0, "withEffect")
         sequences.append(interactive_seq(ids, ids_map[f"pad_{monster}_start"], effects))
 
     # One monster already down: click the remaining monster's overlay pad.
@@ -305,6 +308,7 @@ def build_timing(ids_map: dict[str, int]) -> str:
             hide_now = [
                 f"pad_{target}_start",
                 f"pad_{target}_after_{down}",
+                f"pad_{remaining}_start",
             ]
             # Also hide any other after-one pads sitting on the target.
             for other_down in monsters:
@@ -314,11 +318,11 @@ def build_timing(ids_map: dict[str, int]) -> str:
             # Reveal the last-monster pad.
             last_pad = f"pad_{remaining}_after_{''.join(sorted([down, target]))}"
             # We'll name last pads with sorted key.
-            effects += appear(ids, ids_map[last_pad], 1080, "withEffect")
-            # Hide leftover after-one pads on the remaining monster so the last pad is on top / sole target.
+            effects += appear(ids, ids_map[last_pad], 0, "withEffect")
+            # Hide leftover after-one pads on the remaining monster so the last pad is the sole target.
             for other_down in monsters:
                 if other_down != remaining:
-                    effects += disappear(ids, ids_map[f"pad_{remaining}_after_{other_down}"], 1080, "withEffect")
+                    effects += disappear(ids, ids_map[f"pad_{remaining}_after_{other_down}"], 0, "withEffect")
             sequences.append(interactive_seq(ids, ids_map[f"pad_{target}_after_{down}"], effects))
 
     # Last monster.
@@ -609,7 +613,8 @@ def build_presentation() -> Path:
     prs.slide_height = Inches(SLIDE_H_IN)
     prs.core_properties.title = "信心投石器小遊戲"
     prs.core_properties.author = "主日學教材"
-    prs.core_properties.subject = "大衛與歌利亞：信心投石器離線小遊戲"
+    prs.core_properties.subject = "達味與哥肋雅：信心投石器離線小遊戲"
+    prs.core_properties.comments = "參考圖來自 Jessie 自己的課堂簡報第 10 張。"
 
     build_teacher_slide(prs)
     # Two identical game slides. Reset jumps to the other slide so the next child
@@ -693,6 +698,42 @@ def validate_pptx(path: Path) -> list[str]:
         # Ensure no vba
         if any("vbaProject" in n for n in names):
             errors.append("macros found")
+        core = zf.read("docProps/core.xml").decode("utf-8")
+        app = zf.read("docProps/app.xml").decode("utf-8")
+        presentation = zf.read("ppt/presentation.xml").decode("utf-8")
+        if "達味與哥肋雅" not in core or "大衛" in core or "歌利亞" in core:
+            errors.append("core.xml subject is not the Sigao title")
+        if "2013-" in core:
+            errors.append("core.xml still has the 2013 template date")
+        if "4:3" in app or "screen4x3" in presentation:
+            errors.append("presentation still marked as 4:3")
+        if "screen16x9" not in presentation:
+            errors.append("presentation is not marked 16:9")
+        for slide_name in slide_files:
+            xml_text = zf.read(slide_name).decode("utf-8")
+            for banned in ("大衛", "歌利亞", "歌利亚", "TAP HERE", "David", "Goliath"):
+                if banned in xml_text:
+                    errors.append(f"{slide_name}: user-visible text still has {banned}")
+        # After the first hit, the next pads must appear immediately so a fast
+        # second click still reaches the celebration path.
+        slide2 = zf.read("ppt/slides/slide2.xml").decode("utf-8")
+        if 'delay="1080"' in slide2:
+            errors.append("slide 2 still delays the next click pad by 1080 ms")
+    return errors
+
+
+def validate_web_zip(zip_path: Path) -> list[str]:
+    errors: list[str] = []
+    with zipfile.ZipFile(zip_path) as zf:
+        names = zf.namelist()
+        if "信心投石器_網頁離線版/README.md" not in names:
+            errors.append("web zip is missing README.md")
+        if "信心投石器_網頁離線版/index.html" not in names:
+            errors.append("web zip is missing index.html")
+        html = zf.read("信心投石器_網頁離線版/index.html").decode("utf-8")
+        for banned in ("大衛", "歌利亞", "歌利亚", "TAP HERE", "David", "Goliath"):
+            if banned in html:
+                errors.append(f"web index still has {banned}")
     return errors
 
 
@@ -752,8 +793,51 @@ def render_preview_png(path: Path, state: str = "start", defeated: tuple[str, ..
     canvas.convert("RGB").save(path)
 
 
+def sanitize_pptx(path: Path) -> None:
+    """Replace python-pptx template leftovers: 4:3 markers and the 2013 date."""
+    from datetime import datetime, timezone
+    from io import BytesIO
+
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    buf = BytesIO()
+    with zipfile.ZipFile(path, "r") as src, zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as dst:
+        for item in src.infolist():
+            data = src.read(item.filename)
+            if item.filename == "docProps/app.xml":
+                text = data.decode("utf-8")
+                text = text.replace("On-screen Show (4:3)", "On-screen Show (16:9)")
+                text = text.replace("<Slides>0</Slides>", "<Slides>3</Slides>")
+                data = text.encode("utf-8")
+            elif item.filename == "docProps/core.xml":
+                text = data.decode("utf-8")
+                text = text.replace("2013-01-27T09:14:16Z", now).replace("2013-01-27T09:15:58Z", now)
+                text = text.replace("<cp:lastModifiedBy>Steve Canny</cp:lastModifiedBy>", "<cp:lastModifiedBy>主日學教材</cp:lastModifiedBy>")
+                text = text.replace("<dc:description>generated using python-pptx</dc:description>", "<dc:description>達味與哥肋雅：信心投石器離線小遊戲</dc:description>")
+                data = text.encode("utf-8")
+            elif item.filename == "ppt/presentation.xml":
+                text = data.decode("utf-8")
+                text = text.replace('type="screen4x3"', 'type="screen16x9"')
+                data = text.encode("utf-8")
+            dst.writestr(item, data)
+    path.write_bytes(buf.getvalue())
+
+
+def write_web_zip() -> Path:
+    zip_path = ROOT / "信心投石器_網頁離線版.zip"
+    web = ROOT / "web-offline"
+    folder = "信心投石器_網頁離線版"
+    with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        zf.write(ROOT / "README.md", f"{folder}/README.md")
+        zf.write(web / "index.html", f"{folder}/index.html")
+        for asset in sorted((web / "assets").glob("*")):
+            if asset.is_file():
+                zf.write(asset, f"{folder}/assets/{asset.name}")
+    return zip_path
+
+
 def main() -> None:
     path = build_presentation()
+    sanitize_pptx(path)
     errors = validate_pptx(path)
     if errors:
         print("VALIDATION FAILED")
@@ -779,7 +863,15 @@ def main() -> None:
         "sparkle.png",
     ):
         shutil.copy2(ASSET_DIR / name, web_assets / name)
+    zip_path = write_web_zip()
+    zip_errors = validate_web_zip(zip_path)
+    if zip_errors:
+        print("VALIDATION FAILED")
+        for err in zip_errors:
+            print(" -", err)
+        raise SystemExit(1)
     print(f"Wrote {path}")
+    print(f"Wrote {zip_path}")
     print("Validation passed")
 
 
