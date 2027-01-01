@@ -4,6 +4,7 @@
 
 | ID | 任務 | 負責 Bot | 狀態 | 更新日期 | 備註 |
 |---|---|---|---|---|---|
+| SS-SLINGSHOT-PPT | 主日學「信心投石器」離線點擊小遊戲（方案 A PowerPoint＋方案 B 本機網頁） | Grok Build | 審查中 | 2027-01-01 | 成品在 `sunday-school/david-goliath-slingshot-game/`。審查第三輪已按老師課堂簡報第 10 張把三隻怪獸重畫成不同輪廓和姿勢，頭和角完整露出；公開說明不再寫人名；原參考圖已移出資料夾。方案 A：`信心投石器_小遊戲.pptx`。方案 B：`web-offline/index.html` 與含 README 的 `信心投石器_網頁離線版.zip`。未開 GitHub Pages、未部署。待覆審；本環境未能用真正 Microsoft PowerPoint 放映點擊驗證。 |
 | MGRPG-01 | 馬爾谷福音 RPG：撰寫專案計劃 SSOT，放入 grok-Jj，以 PR 提交 | 文件 Bot（本輪由專案經理 Bot 代行起草） | 完成 | 2026-12-02 | 專案編號 09（避開未合併 PR #10 已預留嘅 08）。計劃見 `projects/09-馬爾谷福音RPG/README.md`。Jessie 已批角色分工，並於同日親口批 PR #17 merge、技術 Godot、對象主日學／青少年（每關 15–30 分鐘）、第一版只做谷 1 章／網頁／iPad Safari／免費、遊戲內稱「邪魔」、repo 改私人。美術來源仍待批。 |
 | MGRPG-02 | 馬爾谷福音 RPG：技術選型說明（RPG Maker MZ vs Godot） | 開發 Bot | 完成 | 2026-12-02 | 2026-12-02 Jessie 親口批用 Godot。比較表保留在專案 09 README 第 4.1 節作紀錄。 |
 | MGRPG-03 | 馬爾谷福音 RPG：撰寫遊戲設計文件（GDD） | 文件 Bot | 審查中 | 2026-12-03 | 依賴 MGRPG-01。已批：Godot、主日學／青少年每關 15–30 分鐘、只做谷 1 章、網頁／iPad Safari、免費、遊戲內稱「邪魔」。美術來源（4.5）仍待批，GDD 須註明。交專案經理 Bot，等 Jessie 批 GDD。 2026-12-02 專案經理 Bot → 文件 Bot：GDD 草案 v0.2 已交（`projects/09-馬爾谷福音RPG/docs/GDD.md`），已併入專案經理 Bot 轉達 Jessie 已批 1–4 及專案經理 Bot 定第 5 項；第 13 節標明各項結論，13.1 列仍待定項目，第 15 節列 PR #18 要改嘅地方。待專案經理 Bot 審閱並轉 Jessie 批 GDD。 2026-12-02 專案經理 Bot → 文件 Bot：GDD v0.3 已交，併入專案經理 Bot 定（2026-12-02）7 項（門檻 6、關 3 冇戰鬥、日誌用語、序章旁白、重玩唔加獎勵、祈禱文、AI 條款待安全 Bot）；新增 `docs/PRAYERS.md`（待 QA 核對）；第 13、15 節已同步。2026-12-03 08:07 HKT Jessie 親口批（專案經理 Bot 轉達）：平台要求由「只確保 iPad Safari」擴到手機亦要盡量全螢幕、字要睇得清（見 DECISIONS；GDD／README 第 4.3 節已同步）。 |
