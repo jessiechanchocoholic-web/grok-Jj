@@ -18,11 +18,11 @@ REF_CANDIDATES = [
     ROOT / "assets" / "slide10_original.png",
 ]
 
-# Pixel boxes on the 1344x756 reference.
+# Pixel boxes on the 1344x756 reference. Slightly padded so signs and feet stay intact.
 MONSTER_BOXES = {
-    "lazy": (175, 235, 430, 555),
-    "selfish": (545, 240, 805, 525),
-    "fear": (910, 230, 1175, 555),
+    "lazy": (168, 228, 438, 560),
+    "selfish": (532, 228, 818, 538),
+    "fear": (900, 228, 1185, 560),
 }
 
 FONT_BOLD = "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"
@@ -44,29 +44,280 @@ def fill_holes(mask: np.ndarray) -> np.ndarray:
     return cv2.bitwise_or(mask, holes)
 
 
+def _background_candidate(crop_rgb: np.ndarray, crop_hsv: np.ndarray, gray: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Sky, sunburst, grass and bushes. Dark cartoon outlines stay as barriers."""
+    r = crop_rgb[:, :, 0].astype(np.int16)
+    g = crop_rgb[:, :, 1].astype(np.int16)
+    b = crop_rgb[:, :, 2].astype(np.int16)
+    h, s, v = crop_hsv[:, :, 0], crop_hsv[:, :, 1], crop_hsv[:, :, 2]
+    sky = (r > 175) & (g > 105) & (b < 210) & (r > b + 25) & (g > b + 8) & (v > 145)
+    ray = (r > 225) & (g > 205) & (b > 130) & (s < 110)
+    grass = (g > r - 5) & (g > b + 12) & (g > 60) & (h >= 22) & (h <= 100) & (s > 18)
+    bush = (g > r + 5) & (g > b + 5) & (g < 140) & (r < 120) & (h >= 30) & (h <= 95)
+    outline = gray < 62
+    scenery = sky | ray | grass | bush
+    return scenery & (~outline), outline, scenery
+
+
+def _flood_from_border(candidate: np.ndarray) -> np.ndarray:
+    h, w = candidate.shape
+    filled = np.where(candidate, 255, 0).astype(np.uint8)
+    for x in range(w):
+        for y in (0, h - 1):
+            if filled[y, x] == 255:
+                mask = np.zeros((h + 2, w + 2), np.uint8)
+                cv2.floodFill(filled, mask, (x, y), 128)
+    for y in range(h):
+        for x in (0, w - 1):
+            if filled[y, x] == 255:
+                mask = np.zeros((h + 2, w + 2), np.uint8)
+                cv2.floodFill(filled, mask, (x, y), 128)
+    return filled == 128
+
+
+def _grow_background(background: np.ndarray, crop_rgb: np.ndarray, outline: np.ndarray, steps: int = 10) -> np.ndarray:
+    """Eat anti-aliased sky/grass fringe without crossing dark outlines."""
+    bg = background.copy()
+    rgb = crop_rgb.astype(np.float32)
+    kernel = np.ones((3, 3), np.uint8)
+    for _ in range(steps):
+        dilated = cv2.dilate(bg.astype(np.uint8), kernel, 1).astype(bool)
+        cand = dilated & (~bg) & (~outline)
+        if not cand.any():
+            break
+        weight = cv2.blur(bg.astype(np.float32), (5, 5))
+        means = []
+        bg_f = bg.astype(np.float32)
+        for c in range(3):
+            num = cv2.blur(rgb[:, :, c] * bg_f, (5, 5))
+            means.append(num / np.maximum(weight, 1e-3))
+        mean = np.stack(means, axis=2)
+        dist = np.sqrt(((rgb - mean) ** 2).sum(axis=2))
+        take = cand & (weight > 0.05) & (dist < 38)
+        if not take.any():
+            break
+        bg[take] = True
+    return bg
+
+
+def _defringe(rgb: np.ndarray, alpha: np.ndarray) -> np.ndarray:
+    """Replace edge colours with nearby interior colour so sky does not bleed through."""
+    interior = alpha >= 250
+    if not interior.any():
+        return rgb
+    out = rgb.copy()
+    fringe = (alpha > 0) & (alpha < 250)
+    if not fringe.any():
+        out[alpha == 0] = 0
+        return out
+    known = interior.copy()
+    colour = rgb.copy()
+    h, w = alpha.shape
+    for _ in range(6):
+        pending = fringe & (~known)
+        if not pending.any():
+            break
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                if dy == 0 and dx == 0:
+                    continue
+                ys, xs = np.where(pending)
+                ny, nx = ys + dy, xs + dx
+                valid = (ny >= 0) & (ny < h) & (nx >= 0) & (nx < w)
+                ys, xs, ny, nx = ys[valid], xs[valid], ny[valid], nx[valid]
+                take = known[ny, nx]
+                if take.any():
+                    colour[ys[take], xs[take]] = colour[ny[take], nx[take]]
+                    known[ys[take], xs[take]] = True
+                    pending[ys[take], xs[take]] = False
+    out[fringe] = colour[fringe]
+    out[alpha == 0] = 0
+    return out
+
+
+def _sky_like(rgb: np.ndarray) -> np.ndarray:
+    """Sunburst sky and pale rays. Monster fur, horns and eye whites are excluded later."""
+    r = rgb[:, :, 0].astype(np.int16)
+    g = rgb[:, :, 1].astype(np.int16)
+    b = rgb[:, :, 2].astype(np.int16)
+    pale = (r > 226) & (g > 188) & (b > 115) & (r + 12 >= g)
+    gold = (r > 210) & (g > 155) & (b > 68) & (b < 175) & (r > g + 8) & (g > b + 18)
+    orange_fur = (r > 205) & (g > 115) & (g < 200) & (b < 120) & (r > g + 32)
+    green = (g > r - 8) & (g > b + 8) & (g > 70)
+    blue = (b > r + 8) & (b > g - 5) & (b > 90)
+    return (pale | gold) & (~orange_fur) & (~green) & (~blue)
+
+
+def _protect_eyes_and_horns(rgb: np.ndarray, alpha: np.ndarray) -> np.ndarray:
+    """Keep pale eye whites and horns that sit inside a dark cartoon outline."""
+    h, w = alpha.shape
+    gray = rgb.mean(axis=2)
+    r = rgb[:, :, 0].astype(np.int16)
+    g = rgb[:, :, 1].astype(np.int16)
+    b = rgb[:, :, 2].astype(np.int16)
+    pale = (alpha > 40) & (r > 195) & (g > 170) & (b > 115) & (gray > 145)
+    n, labels, stats, _ = cv2.connectedComponentsWithStats(pale.astype(np.uint8), 8)
+    protect = np.zeros((h, w), bool)
+    for i, area in enumerate(stats[1:, cv2.CC_STAT_AREA], start=1):
+        if area < 30 or area > 2800:
+            continue
+        comp = labels == i
+        dilated = cv2.dilate(comp.astype(np.uint8), np.ones((3, 3), np.uint8), 2).astype(bool)
+        ring = dilated & (~comp)
+        if not ring.any() or float((gray[ring] < 120).mean()) <= 0.40:
+            continue
+        ys, _xs = np.where(comp)
+        if h * 0.30 < float(ys.mean()) < h * 0.70:
+            protect[comp] = True
+    return protect
+
+
+def _sign_bottom(rgb: np.ndarray, alpha: np.ndarray) -> tuple[np.ndarray, np.ndarray, int, int]:
+    """Per-column bottom edge of the wooden sign, ignoring sky-coloured pixels."""
+    h, w = alpha.shape
+    r = rgb[:, :, 0].astype(np.int16)
+    g = rgb[:, :, 1].astype(np.int16)
+    b = rgb[:, :, 2].astype(np.int16)
+    sky = _sky_like(rgb)
+    wood = (
+        (alpha > 150)
+        & (~sky)
+        & (r > 165)
+        & (r < 236)
+        & (g > 115)
+        & (g < 200)
+        & (b > 60)
+        & (b < 155)
+        & (g > b)
+        & (r > b + 20)
+    )
+    wood_u8 = cv2.morphologyEx(wood.astype(np.uint8) * 255, cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8))
+    n, labels, stats, _ = cv2.connectedComponentsWithStats((wood_u8 > 0).astype(np.uint8), 8)
+    if n <= 1:
+        bottom = np.full(w, int(h * 0.28), np.int16)
+        return np.zeros((h, w), bool), bottom, int(w * 0.12), int(w * 0.88)
+    idx = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
+    board = cv2.morphologyEx(
+        (labels == idx).astype(np.uint8) * 255,
+        cv2.MORPH_OPEN,
+        cv2.getStructuringElement(cv2.MORPH_RECT, (29, 3)),
+    )
+    board = cv2.morphologyEx(board, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_RECT, (13, 9))) > 0
+    board &= ~sky
+    # The sign lives in the upper part of the cut-out. Drop stray wood matches on the body.
+    board[int(h * 0.48) :, :] = False
+    bottom = np.full(w, -1, np.int16)
+    for x in range(w):
+        ys = np.where(board[:, x])[0]
+        if len(ys):
+            bottom[x] = int(ys.max())
+    known = np.where(bottom >= 0)[0]
+    if len(known) == 0:
+        bottom[:] = int(h * 0.28)
+        return board, bottom, int(w * 0.12), int(w * 0.88)
+    median = int(np.median(bottom[known]))
+    # A post or horn must not drag the sign bottom down the sprite.
+    for x in known:
+        if bottom[x] > median + 18:
+            bottom[x] = median
+    x_left, x_right = int(known.min()), int(known.max())
+    for x in range(x_left, x_right + 1):
+        if bottom[x] < 0:
+            bottom[x] = int(bottom[known[np.argmin(np.abs(known - x))]])
+    return board, bottom, x_left, x_right
+
+
+def punch_enclosed_sky(im: Image.Image) -> Image.Image:
+    """Remove sunburst sky trapped between the sign, posts and the monster body.
+
+    Border flood cannot reach those pockets, and fill_holes would otherwise paint
+    them back in as a lighter rectangle. Eyes and horns stay opaque.
+    """
+    arr = np.array(im)
+    rgb = arr[:, :, :3]
+    alpha = arr[:, :, 3].copy()
+    h, w = alpha.shape
+    gray = rgb.mean(axis=2)
+    sky = _sky_like(rgb) & (alpha > 20)
+    protect = _protect_eyes_and_horns(rgb, alpha)
+    board, bottom, x_left, x_right = _sign_bottom(rgb, alpha)
+
+    posts = np.zeros((h, w), bool)
+    median_bottom = int(np.median(bottom[bottom >= 0]))
+    post_cols = list(range(max(0, x_left - 4), min(w, x_left + 22))) + list(
+        range(max(0, x_right - 22), min(w, x_right + 5))
+    )
+    for x in post_cols:
+        y_start = max(0, int(bottom[x]) - 2)
+        for y in range(y_start, min(h, median_bottom + 110)):
+            if alpha[y, x] > 20 and gray[y, x] < 200 and not sky[y, x]:
+                posts[y, x] = True
+    posts = cv2.dilate(posts.astype(np.uint8), np.ones((3, 3), np.uint8), 1).astype(bool) & (~sky)
+
+    below = np.zeros((h, w), bool)
+    for x in range(w):
+        edge = int(bottom[x]) if bottom[x] >= 0 else median_bottom
+        below[edge + 2 :, x] = True
+    zone = below & (np.arange(h)[:, None] < int(h * 0.64)) & (alpha > 20) & (~protect) & (~posts) & (~board)
+    punch = zone & sky
+    for _ in range(6):
+        dilated = cv2.dilate(punch.astype(np.uint8), np.ones((3, 3), np.uint8), 1).astype(bool)
+        near = (
+            (rgb[:, :, 0] > 188)
+            & (rgb[:, :, 1] > 140)
+            & (rgb[:, :, 2] > 65)
+            & (rgb[:, :, 0].astype(np.int16) > rgb[:, :, 2].astype(np.int16) + 12)
+        )
+        take = dilated & zone & (~punch) & near & (gray >= 58)
+        if not take.any():
+            break
+        punch |= take
+
+    alpha[punch] = 0
+    alpha[protect] = np.maximum(alpha[protect], arr[:, :, 3][protect])
+    arr[:, :, 3] = alpha
+    arr[alpha == 0, :3] = 0
+    return Image.fromarray(arr)
+
+
 def cut_monster(src_bgr: np.ndarray, box: tuple[int, int, int, int]) -> Image.Image:
+    """Cut one monster with a clean alpha matte. No sky, grass, or rectangular halo."""
     x0, y0, x1, y1 = box
-    mask = np.zeros(src_bgr.shape[:2], np.uint8)
-    bgd = np.zeros((1, 65), np.float64)
-    fgd = np.zeros((1, 65), np.float64)
-    rect = (x0 + 4, y0 + 4, max(1, x1 - x0 - 8), max(1, y1 - y0 - 8))
-    cv2.grabCut(src_bgr, mask, rect, bgd, fgd, 8, cv2.GC_INIT_WITH_RECT)
-    binmask = np.where((mask == cv2.GC_FGD) | (mask == cv2.GC_PR_FGD), 255, 0).astype("uint8")
-    crop = src_bgr[y0:y1, x0:x1].copy()
-    m = binmask[y0:y1, x0:x1]
-    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))
-    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, kernel)
-    m = fill_holes(m)
-    n, labels, stats, _ = cv2.connectedComponentsWithStats((m > 0).astype(np.uint8), 8)
-    keep = np.zeros_like(m)
-    if n > 1:
-        for i, area in enumerate(stats[1:, cv2.CC_STAT_AREA], start=1):
-            if area >= 80:
-                keep[labels == i] = 255
-        m = fill_holes(keep)
-    alpha = cv2.GaussianBlur(m, (3, 3), 0)
-    rgba = cv2.cvtColor(crop, cv2.COLOR_BGR2RGBA)
-    rgba[:, :, 3] = alpha
+    crop_bgr = src_bgr[y0:y1, x0:x1].copy()
+    crop_rgb = cv2.cvtColor(crop_bgr, cv2.COLOR_BGR2RGB)
+    crop_hsv = cv2.cvtColor(crop_bgr, cv2.COLOR_BGR2HSV)
+    gray = cv2.cvtColor(crop_bgr, cv2.COLOR_BGR2GRAY)
+    candidate, outline, scenery = _background_candidate(crop_rgb, crop_hsv, gray)
+    background = _flood_from_border(candidate)
+    background = _grow_background(background, crop_rgb, outline)
+    foreground = ~background
+
+    n, labels, stats, _ = cv2.connectedComponentsWithStats(foreground.astype(np.uint8), 8)
+    keep = np.zeros(gray.shape, np.uint8)
+    grass = scenery & (crop_hsv[:, :, 0] >= 22) & (crop_hsv[:, :, 0] <= 100)
+    for i, area in enumerate(stats[1:, cv2.CC_STAT_AREA], start=1):
+        comp = labels == i
+        grass_frac = float(grass[comp].mean()) if area else 1.0
+        if area >= 500 and grass_frac < 0.55:
+            keep[comp] = 255
+    keep = fill_holes(keep)
+
+    dist = cv2.distanceTransform(keep, cv2.DIST_L2, 3)
+    keep[scenery & (keep > 0) & (dist < 6) & (~outline)] = 0
+    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))
+    keep = cv2.morphologyEx(keep, cv2.MORPH_CLOSE, kernel)
+    keep = fill_holes(keep)
+
+    # Drop a 1px fringe of leftover scenery, then soften the matte.
+    eroded = cv2.erode(keep, kernel, iterations=1)
+    fringe = (keep > 0) & (eroded == 0) & scenery & (~outline)
+    keep[fringe] = 0
+    alpha = cv2.GaussianBlur(keep, (3, 3), 0)
+    # Do not let the soft edge paint scenery outside the silhouette.
+    outside = cv2.dilate(keep, kernel, iterations=1) == 0
+    alpha[outside] = 0
+    rgb = _defringe(crop_rgb, alpha)
+    rgba = np.dstack([rgb, alpha])
     return Image.fromarray(rgba)
 
 
@@ -303,7 +554,7 @@ def prepare() -> dict[str, Path]:
     paths["background"] = bg_path
 
     for name, box in MONSTER_BOXES.items():
-        monster = cut_monster(src, box)
+        monster = punch_enclosed_sky(cut_monster(src, box))
         monster, panel = paint_sign_blank(monster)
         SIGN_PANELS[name] = panel
         out = ASSET_DIR / f"monster_{name}.png"

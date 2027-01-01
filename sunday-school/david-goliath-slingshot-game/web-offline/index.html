@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>信心投石器</title>
+  <style>
+    :root {
+      --ink: #2b1a0c;
+      --title: #8b2e12;
+      --cream: #fff3c4;
+      --btn: #2f6b3a;
+      --banner: #b83a2a;
+      --gold: #f2c14a;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      background: #3a2416;
+      color: var(--ink);
+      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans CJK TC", "Noto Sans TC", sans-serif;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    #frame {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #stage {
+      position: relative;
+      width: min(100vw, calc(100vh * 16 / 9));
+      height: min(100vh, calc(100vw * 9 / 16));
+      overflow: hidden;
+      background: #f6d48a;
+      box-shadow: 0 0 0 3px #5c3a20;
+    }
+    #stage img { display: block; pointer-events: none; }
+    .bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+    }
+    .title {
+      position: absolute;
+      left: 13.4%;
+      top: 4.8%;
+      width: 73.2%;
+      height: 11.1%;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--title);
+      font-size: clamp(22px, 3.1vw, 42px);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-align: center;
+      pointer-events: none;
+    }
+    .hint {
+      position: absolute;
+      left: 16.4%;
+      top: 20.4%;
+      width: 67.3%;
+      height: 7.1%;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: clamp(12px, 1.55vw, 22px);
+      font-weight: 700;
+      text-align: center;
+      padding: 0 1.2%;
+      pointer-events: none;
+    }
+    .monster {
+      position: absolute;
+      border: 0;
+      padding: 0;
+      margin: 0;
+      background: transparent;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .monster img.sprite {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .monster .sign {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink);
+      font-weight: 800;
+      font-size: clamp(18px, 2.6vw, 36px);
+      pointer-events: none;
+    }
+    .monster.gone { visibility: hidden; pointer-events: none; }
+    .monster.hit { pointer-events: none; }
+    .monster.spinning .sprite,
+    .monster.spinning .sign {
+      animation: spinshrink 0.55s ease-in forwards;
+    }
+    @keyframes spinshrink {
+      to { transform: rotate(360deg) scale(0.08); opacity: 0; }
+    }
+    #lazy { left: 11.6%; top: 29.4%; width: 22.2%; height: 45.5%; }
+    #selfish { left: 38.7%; top: 29.4%; width: 23.4%; height: 42.6%; }
+    #fear { left: 66.1%; top: 29.4%; width: 23.3%; height: 45.5%; }
+    #lazy .sign { left: 12%; top: 8%; width: 72%; height: 26%; }
+    #selfish .sign { left: 16%; top: 6%; width: 68%; height: 28%; }
+    #fear .sign { left: 18%; top: 8%; width: 68%; height: 26%; }
+
+    .sling {
+      position: absolute;
+      left: 41.7%;
+      top: 66.1%;
+      width: 23.8%;
+      height: 33.1%;
+      pointer-events: none;
+    }
+    .stone {
+      position: absolute;
+      width: 2.7%;
+      height: 4.8%;
+      left: 52.2%;
+      top: 76.2%;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .pow {
+      position: absolute;
+      width: 13.4%;
+      height: 23.8%;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 6;
+      transform: translate(-50%, -50%) scale(0.4);
+    }
+    .pow.show {
+      animation: pop 0.7s ease-out forwards;
+    }
+    .pow span {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #8b1e12;
+      font-size: clamp(18px, 2.4vw, 34px);
+      font-weight: 800;
+    }
+    @keyframes pop {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.35); }
+      35% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(1.2); }
+    }
+    .toolbar {
+      position: absolute;
+      right: 2.2%;
+      bottom: 2.4%;
+      display: flex;
+      gap: 0.6vw;
+      z-index: 8;
+    }
+    button.ui {
+      min-width: 7.2vw;
+      min-height: 6.4vh;
+      padding: 0.4vh 1.1vw;
+      border: 3px solid var(--cream);
+      border-radius: 14px;
+      background: #6b3d22;
+      color: #fff;
+      font: inherit;
+      font-size: clamp(14px, 1.5vw, 22px);
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    #reset {
+      position: absolute;
+      left: 2.7%;
+      bottom: 3.2%;
+      min-width: 17%;
+      min-height: 8.4%;
+      border: 3px solid var(--cream);
+      border-radius: 16px;
+      background: var(--btn);
+      color: #fff;
+      font: inherit;
+      font-size: clamp(18px, 2vw, 28px);
+      font-weight: 800;
+      cursor: pointer;
+      z-index: 8;
+      touch-action: manipulation;
+    }
+    #celebrate {
+      position: absolute;
+      inset: 0;
+      display: none;
+      z-index: 7;
+      pointer-events: none;
+    }
+    #celebrate.show { display: block; }
+    .banner {
+      position: absolute;
+      left: 18.6%;
+      top: 39.7%;
+      width: 62.8%;
+      height: 14.6%;
+      border-radius: 18px;
+      background: var(--banner);
+      border: 4px solid var(--gold);
+      color: var(--cream);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(22px, 3vw, 40px);
+      font-weight: 800;
+    }
+    .star, .spark {
+      position: absolute;
+      animation: twinkle 1.1s ease-in-out infinite alternate;
+    }
+    .star { width: 5.4%; height: 9.5%; }
+    .spark { width: 3.6%; height: 6.3%; }
+    @keyframes twinkle {
+      from { transform: scale(0.86); opacity: 0.75; }
+      to { transform: scale(1.08); opacity: 1; }
+    }
+    #s1 { left: 13.4%; top: 33.1%; }
+    #s2 { left: 80.4%; top: 33.1%; }
+    #s3 { left: 16.4%; top: 56.9%; }
+    #s4 { left: 78.9%; top: 56.9%; }
+    #p1 { left: 23.8%; top: 37.0%; }
+    #p2 { left: 72.9%; top: 37.0%; }
+    #p3 { left: 26.8%; top: 56.9%; }
+    #p4 { left: 69.9%; top: 56.9%; }
+  </style>
+</head>
+<body>
+  <div id="frame">
+    <div id="stage" aria-label="信心投石器遊戲">
+      <img class="bg" src="assets/background.png" alt="">
+      <h1 class="title">動動手指：信心投石器！</h1>
+      <p class="hint">小朋友，伸出手指，用力點擊畫面上的大怪獸，大聲喊：靠著天主，我不怕！</p>
+
+      <button class="monster" id="lazy" type="button" data-monster="lazy" aria-label="懶惰">
+        <img class="sprite" src="assets/monster_lazy.png" alt="">
+        <span class="sign">懶惰</span>
+      </button>
+      <button class="monster" id="selfish" type="button" data-monster="selfish" aria-label="自私">
+        <img class="sprite" src="assets/monster_selfish.png" alt="">
+        <span class="sign">自私</span>
+      </button>
+      <button class="monster" id="fear" type="button" data-monster="fear" aria-label="害怕">
+        <img class="sprite" src="assets/monster_fear.png" alt="">
+        <span class="sign">害怕</span>
+      </button>
+
+      <img class="sling" src="assets/slingshot.png" alt="">
+      <img class="stone" id="stone" src="assets/stone.png" alt="">
+      <div class="pow" id="pow"><img src="assets/burst_pow.png" alt="" style="width:100%;height:100%"><span>砰！</span></div>
+
+      <div id="celebrate" aria-live="polite">
+        <img class="star" id="s1" src="assets/star.png" alt="">
+        <img class="star" id="s2" src="assets/star.png" alt="">
+        <img class="star" id="s3" src="assets/star.png" alt="">
+        <img class="star" id="s4" src="assets/star.png" alt="">
+        <img class="spark" id="p1" src="assets/sparkle.png" alt="">
+        <img class="spark" id="p2" src="assets/sparkle.png" alt="">
+        <img class="spark" id="p3" src="assets/sparkle.png" alt="">
+        <img class="spark" id="p4" src="assets/sparkle.png" alt="">
+        <div class="banner">「靠著天主，我不怕！」</div>
+      </div>
+
+      <button id="reset" type="button">再玩一次</button>
+      <div class="toolbar">
+        <button class="ui" id="mute" type="button" aria-pressed="false">聲音開</button>
+        <button class="ui" id="full" type="button">全螢幕</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const stage = document.getElementById("stage");
+      const stone = document.getElementById("stone");
+      const pow = document.getElementById("pow");
+      const celebrate = document.getElementById("celebrate");
+      const muteBtn = document.getElementById("mute");
+      const monsters = {
+        lazy: document.getElementById("lazy"),
+        selfish: document.getElementById("selfish"),
+        fear: document.getElementById("fear")
+      };
+      const centers = {
+        lazy: { x: 22.3, y: 52.9 },
+        selfish: { x: 50.2, y: 50.9 },
+        fear: { x: 77.4, y: 52.9 }
+      };
+      const start = { x: 53.6, y: 78.6 };
+      let busy = false;
+      let muted = false;
+      let audioCtx = null;
+      const defeated = new Set();
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+        return audioCtx;
+      }
+
+      function tone(freq, dur, type, gainValue, when) {
+        const ctx = ensureAudio();
+        if (!ctx || muted) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type || "sine";
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.0001, ctx.currentTime + when);
+        gain.gain.exponentialRampToValueAtTime(gainValue, ctx.currentTime + when + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + when + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + when);
+        osc.stop(ctx.currentTime + when + dur + 0.02);
+      }
+
+      function swoosh() {
+        const ctx = ensureAudio();
+        if (!ctx || muted) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(420, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(180, ctx.currentTime + 0.38);
+        gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.05, ctx.currentTime + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.4);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.42);
+      }
+
+      function bang() {
+        tone(180, 0.16, "square", 0.045, 0);
+        tone(90, 0.22, "sine", 0.05, 0.02);
+      }
+
+      function cheer() {
+        [523, 659, 784, 1046].forEach(function (freq, i) {
+          tone(freq, 0.28, "sine", 0.045, i * 0.12);
+        });
+      }
+
+      function placeStone(x, y) {
+        stone.style.left = x + "%";
+        stone.style.top = y + "%";
+      }
+
+      function fly(target, done) {
+        const mid = {
+          x: (start.x + target.x) / 2,
+          y: Math.min(start.y, target.y) - 18
+        };
+        const duration = 620;
+        const t0 = performance.now();
+        stone.style.opacity = "1";
+        function frame(now) {
+          const t = Math.min(1, (now - t0) / duration);
+          const u = 1 - t;
+          const x = u * u * start.x + 2 * u * t * mid.x + t * t * target.x;
+          const y = u * u * start.y + 2 * u * t * mid.y + t * t * target.y;
+          placeStone(x, y);
+          stone.style.transform = "rotate(" + (t * 420) + "deg)";
+          if (t < 1) requestAnimationFrame(frame);
+          else {
+            stone.style.opacity = "0";
+            done();
+          }
+        }
+        requestAnimationFrame(frame);
+      }
+
+      function hit(name) {
+        if (busy || defeated.has(name)) return;
+        busy = true;
+        ensureAudio();
+        swoosh();
+        const el = monsters[name];
+        el.classList.add("hit");
+        fly(centers[name], function () {
+          bang();
+          pow.style.left = centers[name].x + "%";
+          pow.style.top = centers[name].y + "%";
+          pow.classList.remove("show");
+          void pow.offsetWidth;
+          pow.classList.add("show");
+          el.classList.add("spinning");
+          window.setTimeout(function () {
+            defeated.add(name);
+            el.classList.add("gone");
+            el.classList.remove("spinning", "hit");
+            busy = false;
+            if (defeated.size === 3) {
+              celebrate.classList.add("show");
+              cheer();
+            }
+          }, 560);
+        });
+      }
+
+      function resetGame() {
+        busy = false;
+        defeated.clear();
+        celebrate.classList.remove("show");
+        pow.classList.remove("show");
+        stone.style.opacity = "0";
+        Object.keys(monsters).forEach(function (name) {
+          monsters[name].classList.remove("gone", "spinning", "hit");
+        });
+      }
+
+      Object.keys(monsters).forEach(function (name) {
+        monsters[name].addEventListener("click", function () { hit(name); });
+      });
+      document.getElementById("reset").addEventListener("click", resetGame);
+      muteBtn.addEventListener("click", function () {
+        muted = !muted;
+        muteBtn.textContent = muted ? "聲音關" : "聲音開";
+        muteBtn.setAttribute("aria-pressed", muted ? "true" : "false");
+      });
+      document.getElementById("full").addEventListener("click", function () {
+        const root = document.documentElement;
+        if (!document.fullscreenElement) {
+          const req = root.requestFullscreen || root.webkitRequestFullscreen;
+          if (req) req.call(root);
+        } else {
+          const exit = document.exitFullscreen || document.webkitExitFullscreen;
+          if (exit) exit.call(document);
+        }
+      });
+
+      window.__slingshot = {
+        hit: hit,
+        reset: resetGame,
+        state: function () {
+          return {
+            defeated: Array.from(defeated),
+            busy: busy,
+            celebrating: celebrate.classList.contains("show"),
+            muted: muted
+          };
+        }
+      };
+    })();
+  </script>
+</body>
+</html>

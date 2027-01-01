@@ -696,52 +696,11 @@ def validate_pptx(path: Path) -> list[str]:
     return errors
 
 
-def build_preview_pptx(path: Path, end_state: bool) -> None:
-    """Static slides that match the intended start/end look for screenshotting."""
-    prs = Presentation()
-    prs.slide_width = Inches(SLIDE_W_IN)
-    prs.slide_height = Inches(SLIDE_H_IN)
-    slide = prs.slides.add_slide(prs.slide_layouts[6])
-    add_picture(slide, "background", ASSET_DIR / "background.png", 0, 0, emu_x(IMG_W), emu_y(IMG_H))
-    add_text_box(slide, "title", *px_box(180, 36, 984, 84), "動動手指：信心投石器！", 36, True, RGBColor(0x8B, 0x2E, 0x12))
-    add_text_box(
-        slide,
-        "instruction",
-        *px_box(220, 154, 904, 54),
-        "小朋友，伸出手指，用力點擊畫面上的大怪獸，大聲喊：靠著天主，我不怕！",
-        18,
-        True,
-        RGBColor(0xFF, 0xFF, 0xFF),
-    )
-    add_picture(slide, "slingshot", ASSET_DIR / "slingshot.png", *px_box(560, 500, 320, 250))
-    if not end_state:
-        sign_labels = {"lazy": "懶惰", "selfish": "自私", "fear": "害怕"}
-        for name, (x0, y0, x1, y1) in MONSTER_BOXES.items():
-            add_picture(slide, f"monster_{name}", ASSET_DIR / f"monster_{name}.png", *px_box(x0, y0, x1 - x0, y1 - y0))
-            px0, py0, px1, py1 = SIGN_PANELS[name]
-            add_text_box(
-                slide,
-                f"signtxt_{name}",
-                *px_box(x0 + px0, y0 + py0, px1 - px0, py1 - py0),
-                sign_labels[name],
-                28,
-                True,
-                RGBColor(0x2B, 0x1A, 0x0C),
-            )
-    else:
-        add_round_rect(slide, "celeb_banner", *px_box(250, 300, 844, 110), RGBColor(0xB8, 0x3A, 0x2A), RGBColor(0xF2, 0xC1, 0x4A))
-        add_text_box(slide, "celeb_text", *px_box(250, 312, 844, 86), "「靠著天主，我不怕！」", 36, True, RGBColor(0xFF, 0xF3, 0xC4))
-        for i, (sx, sy) in enumerate([(180, 250), (1080, 250), (220, 430), (1060, 430)], start=1):
-            add_picture(slide, f"celeb_star{i}", ASSET_DIR / "star.png", *px_box(sx, sy, 72, 72))
-        for i, (sx, sy) in enumerate([(320, 280), (980, 280), (360, 430), (940, 430)], start=1):
-            add_picture(slide, f"celeb_spark{i}", ASSET_DIR / "sparkle.png", *px_box(sx, sy, 48, 48))
-    add_round_rect(slide, "reset", *px_box(36, 668, 230, 64), RGBColor(0x2F, 0x6B, 0x3A), RGBColor(0xFF, 0xF3, 0xC4))
-    add_text_box(slide, "reset_text", *px_box(36, 674, 230, 52), "再玩一次", 22, True, RGBColor(0xFF, 0xFF, 0xFF))
-    prs.save(path)
+def render_preview_png(path: Path, state: str = "start", defeated: tuple[str, ...] = ()) -> None:
+    """Compose the intended slideshow look. LibreOffice ignores animation hiding.
 
-
-def render_preview_png(path: Path, end_state: bool) -> None:
-    """Compose the intended slideshow start/end look. LibreOffice ignores animation hiding."""
+    state: start, mid, or end. Mid hides the monsters named in defeated.
+    """
     from PIL import Image, ImageDraw, ImageFont
 
     canvas = Image.open(ASSET_DIR / "background.png").convert("RGBA")
@@ -768,9 +727,12 @@ def render_preview_png(path: Path, end_state: bool) -> None:
     sling = Image.open(ASSET_DIR / "slingshot.png").convert("RGBA").resize((320, 250))
     canvas.alpha_composite(sling, (560, 500))
 
-    if not end_state:
+    if state != "end":
         labels = {"lazy": "懶惰", "selfish": "自私", "fear": "害怕"}
+        hidden = set(defeated)
         for name, (x0, y0, x1, y1) in MONSTER_BOXES.items():
+            if name in hidden:
+                continue
             monster = Image.open(ASSET_DIR / f"monster_{name}.png").convert("RGBA")
             canvas.alpha_composite(monster, (x0, y0))
             px0, py0, px1, py1 = SIGN_PANELS[name]
@@ -800,8 +762,23 @@ def main() -> None:
         raise SystemExit(1)
     preview_dir = ROOT / "previews"
     preview_dir.mkdir(exist_ok=True)
-    render_preview_png(preview_dir / "start_state.png", end_state=False)
-    render_preview_png(preview_dir / "end_state.png", end_state=True)
+    render_preview_png(preview_dir / "start_state.png", state="start")
+    render_preview_png(preview_dir / "mid_state.png", state="mid", defeated=("lazy",))
+    render_preview_png(preview_dir / "end_state.png", state="end")
+    web_assets = ROOT / "web-offline" / "assets"
+    web_assets.mkdir(parents=True, exist_ok=True)
+    for name in (
+        "background.png",
+        "monster_lazy.png",
+        "monster_selfish.png",
+        "monster_fear.png",
+        "slingshot.png",
+        "stone.png",
+        "burst_pow.png",
+        "star.png",
+        "sparkle.png",
+    ):
+        shutil.copy2(ASSET_DIR / name, web_assets / name)
     print(f"Wrote {path}")
     print("Validation passed")
 
