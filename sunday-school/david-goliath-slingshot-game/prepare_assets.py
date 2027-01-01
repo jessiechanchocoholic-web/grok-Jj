@@ -24,99 +24,247 @@ MONSTER_BOXES = {
 
 # Inner blank panel of the wooden sign, in sprite pixels (x0, y0, x1, y1).
 SIGN_PANELS: dict[str, tuple[int, int, int, int]] = {
-    "lazy": (46, 16, 234, 70),
-    "selfish": (46, 16, 234, 70),
-    "fear": (46, 16, 234, 70),
+    "lazy": (42, 14, 238, 62),
+    "selfish": (42, 14, 238, 62),
+    "fear": (42, 14, 238, 62),
 }
 
 STYLES = {
     "lazy": {
-        "fur": "#7CB342",
-        "belly": "#E4F0A4",
-        "belly_rim": "#C5D978",
-        "horn": "#F4E2B8",
-        "horn_dark": "#D7BE86",
-        "outline": "#2F3D1C",
-        "mouth": "#6B2430",
+        "fur": "#6FBF3C",
+        "fur_dark": "#4E9A28",
+        "belly": "#D7EE86",
+        "belly_rim": "#B7D45A",
+        "horn": "#F3E0B0",
+        "horn_dark": "#D2B57A",
+        "outline": "#243616",
+        "mouth": "#5C1E2A",
         "tongue": "#E36B78",
     },
     "selfish": {
-        "fur": "#F08A2C",
-        "belly": "#F8DC78",
-        "belly_rim": "#E8C04A",
+        "fur": "#F08A2A",
+        "fur_dark": "#D56A16",
+        "belly": "#F6D56A",
+        "belly_rim": "#E0B43A",
         "horn": "#F6E4B4",
-        "horn_dark": "#D9C084",
-        "outline": "#7A3A12",
-        "mouth": "#6B2430",
+        "horn_dark": "#D4B57A",
+        "outline": "#6A3010",
+        "mouth": "#5C1E2A",
         "tongue": "#E36B78",
     },
     "fear": {
-        "fur": "#4BA3D9",
-        "belly": "#E8E7A0",
-        "belly_rim": "#CDD07A",
-        "horn": "#F4E2B8",
-        "horn_dark": "#D7BE86",
-        "outline": "#1C4E70",
-        "mouth": "#6B2430",
+        "fur": "#3E9AD4",
+        "fur_dark": "#2B78B0",
+        "belly": "#E7E39A",
+        "belly_rim": "#C9C56A",
+        "horn": "#F3E0B0",
+        "horn_dark": "#D2B57A",
+        "outline": "#163E5C",
+        "mouth": "#5C1E2A",
         "tongue": "#E36B78",
     },
 }
 
 
+def _spike_path(cx: float, cy: float, rx: float, ry: float, count: int, depth: float, start: float = -math.pi / 2) -> str:
+    """Closed fur outline with rounded cartoon tufts, not jagged fragments."""
+    pts = []
+    steps = count * 2
+    for i in range(steps):
+        ang = start + i * math.tau / steps
+        scale = 1.0 if i % 2 == 0 else max(0.70, 1.0 - depth)
+        pts.append((cx + math.cos(ang) * rx * scale, cy + math.sin(ang) * ry * scale))
+    parts = [f"M {pts[0][0]:.1f} {pts[0][1]:.1f}"]
+    for i in range(steps):
+        x1, y1 = pts[i]
+        x2, y2 = pts[(i + 1) % steps]
+        mx, my = (x1 + x2) / 2, (y1 + y2) / 2
+        # Pull the control point outward on tuft tips and inward in the valleys.
+        if i % 2 == 0:
+            cxp = x1 + (x1 - cx) * 0.08
+            cyp = y1 + (y1 - cy) * 0.08
+        else:
+            cxp, cyp = mx, my
+        parts.append(f"Q {cxp:.1f} {cyp:.1f} {x2:.1f} {y2:.1f}")
+    parts.append("Z")
+    return " ".join(parts)
+
+
+def _arm(path: str, fur: str, outline: str) -> str:
+    return (
+        f'<path d="{path}" fill="none" stroke="{outline}" stroke-width="18" stroke-linecap="round"/>'
+        f'<path d="{path}" fill="none" stroke="{fur}" stroke-width="11" stroke-linecap="round"/>'
+    )
+
+
+def _hand(cx: float, cy: float, fur: str, outline: str) -> str:
+    return (
+        f'<ellipse cx="{cx:.1f}" cy="{cy:.1f}" rx="15" ry="13" fill="{fur}" stroke="{outline}" stroke-width="4"/>'
+        f'<path d="M{cx - 8:.1f} {cy - 2:.1f} Q{cx:.1f} {cy + 6:.1f} {cx + 8:.1f} {cy - 2:.1f}" '
+        f'fill="none" stroke="{outline}" stroke-width="2.4" stroke-linecap="round"/>'
+    )
+
+
+def _horns(kind: str, s: dict[str, str]) -> str:
+    horn = s["horn"]
+    dark = s["horn_dark"]
+    outline = s["outline"]
+    if kind == "lazy":
+        left = "M104 108 C88 78, 112 68, 128 92 C120 100, 114 106, 112 118 Z"
+        right = "M176 108 C192 78, 168 68, 152 92 C160 100, 166 106, 168 118 Z"
+        marks = (
+            f'<path d="M112 100 C108 86, 118 78, 124 90" fill="none" stroke="{dark}" stroke-width="3"/>'
+            f'<path d="M168 100 C172 86, 162 78, 156 90" fill="none" stroke="{dark}" stroke-width="3"/>'
+        )
+    elif kind == "selfish":
+        left = "M110 106 C100 74, 124 64, 136 90 C128 98, 122 104, 118 116 Z"
+        right = "M170 106 C180 74, 156 64, 144 90 C152 98, 158 104, 162 116 Z"
+        marks = (
+            f'<path d="M118 98 C116 84, 126 76, 132 88" fill="none" stroke="{dark}" stroke-width="3"/>'
+            f'<path d="M162 98 C164 84, 154 76, 148 88" fill="none" stroke="{dark}" stroke-width="3"/>'
+        )
+    else:
+        left = "M100 110 C78 76, 108 62, 128 92 C118 102, 110 108, 108 122 Z"
+        right = "M180 110 C202 76, 172 62, 152 92 C162 102, 170 108, 172 122 Z"
+        marks = (
+            f'<path d="M108 102 C102 86, 116 74, 124 90" fill="none" stroke="{dark}" stroke-width="3"/>'
+            f'<path d="M172 102 C178 86, 164 74, 156 90" fill="none" stroke="{dark}" stroke-width="3"/>'
+        )
+    return (
+        f'<path d="{left}" fill="{horn}" stroke="{outline}" stroke-width="4" stroke-linejoin="round"/>'
+        f'<path d="{right}" fill="{horn}" stroke="{outline}" stroke-width="4" stroke-linejoin="round"/>'
+        + marks
+    )
+
+
+def _face(kind: str, s: dict[str, str]) -> str:
+    outline = s["outline"]
+    if kind == "lazy":
+        eyes = (
+            f'<ellipse cx="114" cy="132" rx="20" ry="22" fill="#FFFCF4" stroke="{outline}" stroke-width="3.5"/>'
+            f'<ellipse cx="166" cy="132" rx="20" ry="22" fill="#FFFCF4" stroke="{outline}" stroke-width="3.5"/>'
+            f'<circle cx="118" cy="136" r="7.4" fill="#2A2118"/>'
+            f'<circle cx="170" cy="136" r="7.4" fill="#2A2118"/>'
+            f'<circle cx="121" cy="132" r="2.7" fill="#FFFFFF"/>'
+            f'<circle cx="173" cy="132" r="2.7" fill="#FFFFFF"/>'
+        )
+        mouth = (
+            f'<path d="M100 152 Q140 188 180 152 Q140 170 100 152 Z" fill="{s["mouth"]}" stroke="{outline}" stroke-width="3.5" stroke-linejoin="round"/>'
+            f'<path d="M120 170 Q140 184 160 170" fill="{s["tongue"]}"/>'
+            f'<path d="M116 156 L125 168 L134 156 Z" fill="#FFF8EE"/>'
+            f'<path d="M146 156 L155 168 L164 156 Z" fill="#FFF8EE"/>'
+        )
+    elif kind == "selfish":
+        eyes = (
+            f'<ellipse cx="116" cy="136" rx="18" ry="20" fill="#FFFCF4" stroke="{outline}" stroke-width="3.5"/>'
+            f'<ellipse cx="164" cy="136" rx="18" ry="20" fill="#FFFCF4" stroke="{outline}" stroke-width="3.5"/>'
+            f'<circle cx="116" cy="140" r="7.2" fill="#2A2118"/>'
+            f'<circle cx="164" cy="140" r="7.2" fill="#2A2118"/>'
+            f'<circle cx="119" cy="136" r="2.6" fill="#FFFFFF"/>'
+            f'<circle cx="167" cy="136" r="2.6" fill="#FFFFFF"/>'
+        )
+        mouth = (
+            f'<path d="M106 158 Q140 196 174 158 Q140 176 106 158 Z" fill="{s["mouth"]}" stroke="{outline}" stroke-width="3.5" stroke-linejoin="round"/>'
+            f'<path d="M122 176 Q140 190 158 176" fill="{s["tongue"]}"/>'
+            f'<path d="M118 162 L126 176 L134 162 Z" fill="#FFF8EE"/>'
+            f'<path d="M146 162 L154 176 L162 162 Z" fill="#FFF8EE"/>'
+        )
+    else:
+        eyes = (
+            f'<ellipse cx="112" cy="130" rx="21" ry="23" fill="#FFFCF4" stroke="{outline}" stroke-width="3.5"/>'
+            f'<ellipse cx="168" cy="130" rx="21" ry="23" fill="#FFFCF4" stroke="{outline}" stroke-width="3.5"/>'
+            f'<circle cx="112" cy="134" r="6.6" fill="#2A2118"/>'
+            f'<circle cx="168" cy="134" r="6.6" fill="#2A2118"/>'
+            f'<circle cx="115" cy="130" r="2.5" fill="#FFFFFF"/>'
+            f'<circle cx="171" cy="130" r="2.5" fill="#FFFFFF"/>'
+        )
+        mouth = (
+            f'<path d="M96 150 Q140 192 184 150 Q140 172 96 150 Z" fill="{s["mouth"]}" stroke="{outline}" stroke-width="3.5" stroke-linejoin="round"/>'
+            f'<path d="M118 172 Q140 188 162 172" fill="{s["tongue"]}"/>'
+            f'<path d="M114 154 L124 170 L134 154 Z" fill="#FFF8EE"/>'
+            f'<path d="M146 154 L156 170 L166 154 Z" fill="#FFF8EE"/>'
+        )
+    return eyes + mouth
+
+
 def monster_svg(kind: str) -> str:
-    """Flat cartoon monster holding a blank wooden sign. Head and horns stay clear of the board."""
+    """Three distinct flat monsters matching the lesson poses: spiky fur, horns, open mouths, raised signs."""
     s = STYLES[kind]
-    o = s["outline"]
     fur = s["fur"]
+    outline = s["outline"]
+    if kind == "lazy":
+        body = _spike_path(140, 222, 92, 62, 15, 0.18)
+        head = _spike_path(140, 136, 64, 48, 13, 0.16)
+        legs = (
+            f'<ellipse cx="70" cy="292" rx="38" ry="15" fill="{fur}" stroke="{outline}" stroke-width="4.5" transform="rotate(-22 70 292)"/>'
+            f'<ellipse cx="210" cy="292" rx="38" ry="15" fill="{fur}" stroke="{outline}" stroke-width="4.5" transform="rotate(22 210 292)"/>'
+            f'<ellipse cx="48" cy="304" rx="17" ry="10" fill="{s["fur_dark"]}" stroke="{outline}" stroke-width="3.5"/>'
+            f'<ellipse cx="232" cy="304" rx="17" ry="10" fill="{s["fur_dark"]}" stroke="{outline}" stroke-width="3.5"/>'
+        )
+        arms = _arm("M74 204 C40 184, 34 150, 48 126", fur, outline) + _arm(
+            "M206 204 C240 184, 246 150, 232 126", fur, outline
+        )
+        hands = _hand(46, 124, fur, outline) + _hand(234, 124, fur, outline)
+        belly = f'<ellipse cx="140" cy="240" rx="44" ry="28" fill="{s["belly"]}" stroke="{s["belly_rim"]}" stroke-width="4"/>'
+        posts = (
+            f'<rect x="38" y="66" width="16" height="80" rx="5" fill="#A56A32" stroke="{outline}" stroke-width="3.5"/>'
+            f'<rect x="226" y="66" width="16" height="80" rx="5" fill="#A56A32" stroke="{outline}" stroke-width="3.5"/>'
+        )
+    elif kind == "selfish":
+        body = _spike_path(140, 220, 70, 68, 17, 0.16)
+        head = _spike_path(140, 138, 56, 48, 15, 0.15)
+        legs = (
+            f'<ellipse cx="116" cy="294" rx="20" ry="13" fill="{fur}" stroke="{outline}" stroke-width="4.5"/>'
+            f'<ellipse cx="164" cy="294" rx="20" ry="13" fill="{fur}" stroke="{outline}" stroke-width="4.5"/>'
+            f'<ellipse cx="108" cy="304" rx="13" ry="8" fill="{s["fur_dark"]}" stroke="{outline}" stroke-width="3.5"/>'
+            f'<ellipse cx="172" cy="304" rx="13" ry="8" fill="{s["fur_dark"]}" stroke="{outline}" stroke-width="3.5"/>'
+        )
+        arms = _arm("M88 200 C60 180, 52 150, 60 128", fur, outline) + _arm(
+            "M192 200 C220 180, 228 150, 220 128", fur, outline
+        )
+        hands = _hand(58, 126, fur, outline) + _hand(222, 126, fur, outline)
+        belly = f'<ellipse cx="140" cy="238" rx="36" ry="26" fill="{s["belly"]}" stroke="{s["belly_rim"]}" stroke-width="4"/>'
+        posts = (
+            f'<rect x="50" y="66" width="16" height="82" rx="5" fill="#A56A32" stroke="{outline}" stroke-width="3.5"/>'
+            f'<rect x="214" y="66" width="16" height="82" rx="5" fill="#A56A32" stroke="{outline}" stroke-width="3.5"/>'
+        )
+    else:
+        body = _spike_path(140, 214, 66, 80, 18, 0.20)
+        head = _spike_path(140, 130, 66, 54, 16, 0.22)
+        legs = (
+            f'<ellipse cx="112" cy="298" rx="22" ry="14" fill="{fur}" stroke="{outline}" stroke-width="4.5" transform="rotate(-6 112 298)"/>'
+            f'<ellipse cx="168" cy="298" rx="22" ry="14" fill="{fur}" stroke="{outline}" stroke-width="4.5" transform="rotate(6 168 298)"/>'
+            f'<ellipse cx="100" cy="308" rx="14" ry="8" fill="{s["fur_dark"]}" stroke="{outline}" stroke-width="3.5"/>'
+            f'<ellipse cx="180" cy="308" rx="14" ry="8" fill="{s["fur_dark"]}" stroke="{outline}" stroke-width="3.5"/>'
+        )
+        arms = _arm("M86 188 C48 166, 40 136, 50 114", fur, outline) + _arm(
+            "M194 188 C232 166, 240 136, 230 114", fur, outline
+        )
+        hands = _hand(48, 112, fur, outline) + _hand(232, 112, fur, outline)
+        belly = f'<ellipse cx="140" cy="242" rx="34" ry="28" fill="{s["belly"]}" stroke="{s["belly_rim"]}" stroke-width="4"/>'
+        posts = (
+            f'<rect x="40" y="64" width="16" height="72" rx="5" fill="#A56A32" stroke="{outline}" stroke-width="3.5"/>'
+            f'<rect x="224" y="64" width="16" height="72" rx="5" fill="#A56A32" stroke="{outline}" stroke-width="3.5"/>'
+        )
+
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{SPRITE_W}" height="{SPRITE_H}" viewBox="0 0 {SPRITE_W} {SPRITE_H}">
-  <g stroke="{o}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
-    <rect x="52" y="68" width="16" height="108" rx="6" fill="#A56A32"/>
-    <rect x="212" y="68" width="16" height="108" rx="6" fill="#A56A32"/>
-
-    <ellipse cx="108" cy="298" rx="28" ry="14" fill="{fur}"/>
-    <ellipse cx="172" cy="298" rx="28" ry="14" fill="{fur}"/>
-
-    <ellipse cx="140" cy="228" rx="76" ry="64" fill="{fur}"/>
-    <ellipse cx="80" cy="216" rx="15" ry="20" fill="{fur}"/>
-    <ellipse cx="200" cy="216" rx="15" ry="20" fill="{fur}"/>
-    <ellipse cx="140" cy="236" rx="40" ry="30" fill="{s["belly"]}" stroke="{s["belly_rim"]}" stroke-width="4"/>
-    <ellipse cx="128" cy="228" rx="11" ry="6" fill="#FFF8DC" stroke="none"/>
-
-    <path d="M80 198 C54 182, 50 156, 64 140" fill="none" stroke="{fur}" stroke-width="18"/>
-    <path d="M200 198 C226 182, 230 156, 216 140" fill="none" stroke="{fur}" stroke-width="18"/>
-    <path d="M80 198 C54 182, 50 156, 64 140" fill="none" stroke="{o}" stroke-width="5"/>
-    <path d="M200 198 C226 182, 230 156, 216 140" fill="none" stroke="{o}" stroke-width="5"/>
-
-    <ellipse cx="140" cy="156" rx="62" ry="50" fill="{fur}"/>
-
-    <path d="M106 122 C98 100, 110 90, 124 104 C118 114, 114 122, 112 132 Z" fill="{s["horn"]}"/>
-    <path d="M174 122 C182 100, 170 90, 156 104 C162 114, 166 122, 168 132 Z" fill="{s["horn"]}"/>
-    <path d="M112 118 C110 108, 116 102, 120 110" fill="none" stroke="{s["horn_dark"]}" stroke-width="3"/>
-    <path d="M168 118 C170 108, 164 102, 160 110" fill="none" stroke="{s["horn_dark"]}" stroke-width="3"/>
-
-    <ellipse cx="60" cy="138" rx="16" ry="14" fill="{fur}"/>
-    <ellipse cx="220" cy="138" rx="16" ry="14" fill="{fur}"/>
-  </g>
-
-  <ellipse cx="116" cy="150" rx="17" ry="19" fill="#FFFCF4" stroke="{o}" stroke-width="4"/>
-  <ellipse cx="164" cy="150" rx="17" ry="19" fill="#FFFCF4" stroke="{o}" stroke-width="4"/>
-  <circle cx="120" cy="154" r="7.5" fill="#2A2118"/>
-  <circle cx="160" cy="154" r="7.5" fill="#2A2118"/>
-  <circle cx="123" cy="150" r="2.8" fill="#FFFFFF"/>
-  <circle cx="163" cy="150" r="2.8" fill="#FFFFFF"/>
-
-  <path d="M110 174 Q140 198 170 174 Q140 186 110 174 Z" fill="{s["mouth"]}" stroke="{o}" stroke-width="4" stroke-linejoin="round"/>
-  <path d="M124 182 Q140 192 156 182" fill="{s["tongue"]}"/>
-  <path d="M124 176 L130 185 L136 176 Z" fill="#FFF8EE"/>
-  <path d="M144 176 L150 185 L156 176 Z" fill="#FFF8EE"/>
-
-  <g stroke="{o}" stroke-width="5" stroke-linejoin="round">
-    <rect x="34" y="6" width="212" height="72" rx="10" fill="#E2B56A"/>
-    <rect x="46" y="16" width="188" height="54" rx="6" fill="#F0D7A2" stroke="#C4924A" stroke-width="3"/>
-    <circle cx="48" cy="20" r="3.5" fill="#8A5A28" stroke="none"/>
-    <circle cx="232" cy="20" r="3.5" fill="#8A5A28" stroke="none"/>
-    <circle cx="48" cy="64" r="3.5" fill="#8A5A28" stroke="none"/>
-    <circle cx="232" cy="64" r="3.5" fill="#8A5A28" stroke="none"/>
+  {posts}
+  {legs}
+  <path d="{body}" fill="{fur}" stroke="{outline}" stroke-width="5" stroke-linejoin="round"/>
+  {belly}
+  <ellipse cx="126" cy="218" rx="10" ry="6" fill="#FFF8DC"/>
+  {arms}
+  <path d="{head}" fill="{fur}" stroke="{outline}" stroke-width="5" stroke-linejoin="round"/>
+  {_horns(kind, s)}
+  {_face(kind, s)}
+  {hands}
+  <g stroke="{outline}" stroke-width="4.5" stroke-linejoin="round">
+    <rect x="28" y="4" width="224" height="68" rx="10" fill="#E2B56A"/>
+    <rect x="42" y="14" width="196" height="48" rx="6" fill="#F0D7A2" stroke="#C4924A" stroke-width="3"/>
+    <circle cx="46" cy="18" r="3.4" fill="#8A5A28" stroke="none"/>
+    <circle cx="234" cy="18" r="3.4" fill="#8A5A28" stroke="none"/>
+    <circle cx="46" cy="58" r="3.4" fill="#8A5A28" stroke="none"/>
+    <circle cx="234" cy="58" r="3.4" fill="#8A5A28" stroke="none"/>
   </g>
 </svg>
 '''

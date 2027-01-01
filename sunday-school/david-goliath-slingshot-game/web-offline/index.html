@@ -105,8 +105,26 @@
       color: var(--ink);
       font-weight: 800;
       font-size: clamp(18px, 2.6vw, 36px);
+      line-height: 1;
+      overflow: hidden;
+      white-space: nowrap;
       pointer-events: none;
     }
+    #notice {
+      position: absolute;
+      left: 50%;
+      top: 8%;
+      transform: translateX(-50%);
+      z-index: 10;
+      padding: 8px 14px;
+      border-radius: 12px;
+      background: #5c2a24;
+      color: #fff;
+      font-size: clamp(14px, 1.6vw, 20px);
+      font-weight: 800;
+      pointer-events: none;
+    }
+    #notice[hidden] { display: none; }
     .monster.gone { visibility: hidden; pointer-events: none; }
     .monster.hit { pointer-events: none; }
     .monster.spinning .sprite,
@@ -119,7 +137,7 @@
     #lazy { left: 11.01%; top: 29.10%; width: 20.83%; height: 42.33%; }
     #selfish { left: 39.58%; top: 29.10%; width: 20.83%; height: 42.33%; }
     #fear { left: 68.15%; top: 29.10%; width: 20.83%; height: 42.33%; }
-    #lazy .sign, #selfish .sign, #fear .sign { left: 16.43%; top: 5%; width: 67.14%; height: 16.88%; }
+    #lazy .sign, #selfish .sign, #fear .sign { left: 15%; top: 4.4%; width: 70%; height: 15%; }
 
     .sling {
       position: absolute;
@@ -265,6 +283,8 @@
         z-index: 3;
       }
       #lazy, #selfish, #fear { top: 33.2%; height: 36%; }
+      #lazy .sign, #selfish .sign, #fear .sign { top: 3.2%; height: 18%; }
+      .monster .sign { font-size: 10px; }
       #reset, .toolbar {
         position: fixed;
         z-index: 9;
@@ -327,6 +347,7 @@
         <div class="banner">「靠著天主，我不怕！」</div>
       </div>
 
+      <div id="notice" hidden>未能進入全螢幕</div>
       <button id="reset" type="button">再玩一次</button>
       <div class="toolbar">
         <button class="ui" id="mute" type="button" aria-pressed="false">聲音開</button>
@@ -536,19 +557,36 @@
         muteBtn.setAttribute("aria-pressed", muted ? "true" : "false");
       });
       const fullBtn = document.getElementById("full");
+      const notice = document.getElementById("notice");
       const rootEl = document.documentElement;
-      const requestFull = rootEl.requestFullscreen || rootEl.webkitRequestFullscreen || rootEl.webkitRequestFullScreen;
-      const canFullscreen = typeof requestFull === "function";
+      function currentRequest() {
+        return rootEl.requestFullscreen || rootEl.webkitRequestFullscreen || rootEl.webkitRequestFullScreen;
+      }
+      const canFullscreen = typeof currentRequest() === "function";
+      let noticeTimer = 0;
+      function showNotice(text) {
+        notice.textContent = text;
+        notice.hidden = false;
+        if (noticeTimer) window.clearTimeout(noticeTimer);
+        noticeTimer = window.setTimeout(function () { notice.hidden = true; }, 1800);
+      }
       if (!canFullscreen) fullBtn.hidden = true;
       fullBtn.addEventListener("click", function () {
-        if (!canFullscreen) return;
+        const req = currentRequest();
+        if (typeof req !== "function") {
+          showNotice("未能進入全螢幕");
+          return;
+        }
         const active = document.fullscreenElement || document.webkitFullscreenElement;
         if (!active) {
-          const req = requestFull;
           try {
             const result = req.call(rootEl);
-            if (result && typeof result.catch === "function") result.catch(function () {});
-          } catch (err) {}
+            if (result && typeof result.catch === "function") {
+              result.catch(function () { showNotice("未能進入全螢幕"); });
+            }
+          } catch (err) {
+            showNotice("未能進入全螢幕");
+          }
         } else {
           const exit = document.exitFullscreen || document.webkitExitFullscreen;
           if (!exit) return;
