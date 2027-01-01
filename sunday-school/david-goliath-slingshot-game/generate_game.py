@@ -376,11 +376,11 @@ def build_timing(ids_map: dict[str, int]) -> str:
 
 # Stone starts near the slingshot pouch and flies to each monster centre.
 # Paths are fractions of slide width/height, relative to the stone's start.
-STONE_START = (860, 575)  # px
+STONE_START = (790, 610)  # px
 MONSTER_CENTERS = {
-    "lazy": (300, 400),
-    "selfish": (675, 385),
-    "fear": (1040, 400),
+    "lazy": (288, 450),
+    "selfish": (672, 450),
+    "fear": (1056, 450),
 }
 
 
@@ -436,7 +436,7 @@ def build_game_slide(prs: Presentation, reset_target) -> None:
         RGBColor(0xFF, 0xFF, 0xFF),
     )
 
-    add_picture(slide, "slingshot", ASSET_DIR / "slingshot.png", *px_box(560, 500, 320, 250))
+    add_picture(slide, "slingshot", ASSET_DIR / "slingshot.png", *px_box(590, 548, 250, 196))
 
     sign_labels = {"lazy": "懶惰", "selfish": "自私", "fear": "害怕"}
 
@@ -614,7 +614,7 @@ def build_presentation() -> Path:
     prs.core_properties.title = "信心投石器小遊戲"
     prs.core_properties.author = "主日學教材"
     prs.core_properties.subject = "達味與哥肋雅：信心投石器離線小遊戲"
-    prs.core_properties.comments = "參考圖來自 Jessie 自己的課堂簡報第 10 張。"
+    prs.core_properties.comments = "怪獸外形參考老師的課堂簡報第 10 張，由程式重新繪製。"
 
     build_teacher_slide(prs)
     # Two identical game slides. Reset jumps to the other slide so the next child
@@ -703,6 +703,8 @@ def validate_pptx(path: Path) -> list[str]:
         presentation = zf.read("ppt/presentation.xml").decode("utf-8")
         if "達味與哥肋雅" not in core or "大衛" in core or "歌利亞" in core:
             errors.append("core.xml subject is not the Sigao title")
+        if "Jessie" in core:
+            errors.append("core.xml still names a person")
         if "2013-" in core:
             errors.append("core.xml still has the 2013 template date")
         if "4:3" in app or "screen4x3" in presentation:
@@ -765,8 +767,8 @@ def render_preview_png(path: Path, state: str = "start", defeated: tuple[str, ..
         body_font,
         (255, 255, 255, 255),
     )
-    sling = Image.open(ASSET_DIR / "slingshot.png").convert("RGBA").resize((320, 250))
-    canvas.alpha_composite(sling, (560, 500))
+    sling = Image.open(ASSET_DIR / "slingshot.png").convert("RGBA").resize((250, 196))
+    canvas.alpha_composite(sling, (590, 548))
 
     if state != "end":
         labels = {"lazy": "懶惰", "selfish": "自私", "fear": "害怕"}
@@ -813,6 +815,8 @@ def sanitize_pptx(path: Path) -> None:
                 text = text.replace("2013-01-27T09:14:16Z", now).replace("2013-01-27T09:15:58Z", now)
                 text = text.replace("<cp:lastModifiedBy>Steve Canny</cp:lastModifiedBy>", "<cp:lastModifiedBy>主日學教材</cp:lastModifiedBy>")
                 text = text.replace("<dc:description>generated using python-pptx</dc:description>", "<dc:description>達味與哥肋雅：信心投石器離線小遊戲</dc:description>")
+                if "Jessie" in text:
+                    text = text.replace("Jessie", "老師")
                 data = text.encode("utf-8")
             elif item.filename == "ppt/presentation.xml":
                 text = data.decode("utf-8")
